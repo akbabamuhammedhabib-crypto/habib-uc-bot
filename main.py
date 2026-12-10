@@ -462,7 +462,7 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
         if int(package) >= 1800:
             qualified_count = con.execute("""
                 SELECT COUNT(*) FROM orders
-                WHERE telegram_id=? AND CAST(package AS INTEGER)>=660
+                WHERE telegram_id=? AND CAST(package AS INTEGER)>=1800
                   AND status='demo_completed'
             """, (user.id,)).fetchone()[0]
             rewards = award_milestone_coupons(con, user.id, qualified_count)
