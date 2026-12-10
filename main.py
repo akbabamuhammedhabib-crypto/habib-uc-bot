@@ -358,7 +358,7 @@ def coupon_progress(user_id):
     with db() as con:
         count = con.execute("""
             SELECT COUNT(*) FROM orders
-            WHERE telegram_id=? AND CAST(package AS INTEGER)>=660
+            WHERE telegram_id=? AND CAST(package AS INTEGER)>=1800
               AND status='demo_completed'
         """, (user_id,)).fetchone()[0]
         coupons = con.execute("""
@@ -402,7 +402,7 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
         used_coupon = None
         if coupon_code and coupon_code.strip().upper() != "5000UCHEDIYESI":
             used_coupon = con.execute("""
-                SELECT code, percent FROM coupons
+                SELECT code, percent, milestone FROM coupons
                 WHERE code=? AND (user_id=? OR user_id IS NULL)
                   AND active=1 AND used_by IS NULL
             """, (coupon_code.upper(), user.id)).fetchone()
@@ -431,35 +431,35 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
             if changed != 1:
                 raise ValueError("Kupon aynı anda başka bir işlemde kullanılmış.")
 
-            # Kullanılan kuponun yalnızca ilk 3 karakterini yenile.
-            # Eski kod artık veritabanında bulunmaz; diğer kuponlara dokunulmaz.
-            while True:
-                new_prefix = "".join(
-                    secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
-                    for _ in range(3)
-                )
-                new_code = new_prefix + used_coupon[0][3:]
-                collision = con.execute(
-                    "SELECT 1 FROM coupons WHERE code=?",
-                    (new_code,),
-                ).fetchone()
-                if not collision:
-                    break
+            # Milestone ödülleri tek kullanımlıktır; kullanıldıktan sonra yenilenmez.
+            # Genel/normal kuponlar ise kod değiştirilerek yeniden etkinleştirilir.
+            if used_coupon[2] is None:
+                while True:
+                    new_prefix = "".join(
+                        secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+                        for _ in range(3)
+                    )
+                    new_code = new_prefix + used_coupon[0][3:]
+                    collision = con.execute(
+                        "SELECT 1 FROM coupons WHERE code=?",
+                        (new_code,),
+                    ).fetchone()
+                    if not collision:
+                        break
 
-            # Kupon yenilenir: yeni kod aktif olur, eski kullanım bilgisi temizlenir.
-            # Genel kuponlarda user_id NULL olabileceği için iki türü de kapsar.
-            con.execute(
-                """
-                UPDATE coupons
-                SET code=?, active=1, used_by=NULL, used_at=NULL, used_order_id=NULL
-                WHERE code=? AND (user_id=? OR user_id IS NULL)
-                """,
-                (new_code, used_coupon[0], user.id),
-            )
+                # Normal kuponun kodu yenilenir ve tekrar aktif edilir.
+                con.execute(
+                    """
+                    UPDATE coupons
+                    SET code=?, active=1, used_by=NULL, used_at=NULL, used_order_id=NULL
+                    WHERE code=? AND (user_id=? OR user_id IS NULL)
+                    """,
+                    (new_code, used_coupon[0], user.id),
+                )
 
         qualified_count = 0
         rewards = []
-        if int(package) >= 660:
+        if int(package) >= 1800:
             qualified_count = con.execute("""
                 SELECT COUNT(*) FROM orders
                 WHERE telegram_id=? AND CAST(package AS INTEGER)>=660
@@ -758,9 +758,9 @@ async def show_admin_section(query, context, section):
             f"Toplam kayıt: {total} | Aktif: {active_count}\n\n"
             + body
             + "\n\nOTOMATİK ÖDÜLLER\n"
-            "• 10 uygun alışveriş: %10\n"
-            "• 30 uygun alışveriş: %50\n"
-            "• 100 uygun alışveriş: %100\n\n"
+            "• 10 uygun alışveriş (1800 UC+): %10\n"
+            "• 30 uygun alışveriş (1800 UC+): %50\n"
+            "• 100 uygun alışveriş (1800 UC+): %100\n\n"
             "Yeni ödül müşteriye verildiğinde listeye eklenir. "
             "Bir kupon kullanıldığında kod otomatik yenilenir ve tekrar Aktif görünür. "
             "Listeyi yeniden açmak güncel verileri gösterir.\n"
@@ -1016,7 +1016,7 @@ async def callback_handler(update, context):
     if data == "coupon:progress":
         count, coupons = coupon_progress(query.from_user.id)
         next_target = next((n for n in (10, 30, 100) if count < n), None)
-        progress = f"Uygun alışveriş: {count} (660 UC ve üzeri)"
+        progress = f"Uygun alışveriş: {count} (1800 UC ve üzeri)"
         progress += f"\nSonraki ödül: {next_target}. alışveriş" if next_target else "\nTüm ödül hedeflerine ulaştın!"
         if coupons:
             coupon_lines = [
