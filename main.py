@@ -30,7 +30,7 @@ ADMIN_IDS = {
 DATABASE_PATH = os.getenv("DATABASE_PATH", "habib_uc.sqlite3")
 
 PACKAGES = {
-    "50": "50 UC 🎭 ŞAKA DEMO",
+    "50": "50 UC",
     "30": "30 UC",
     "60": "60 UC",
     "325": "325 UC",
@@ -1043,8 +1043,9 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES[amount]}\n"
-            f"${get_price(amount):.2f}\n\n"
-            f"{tr(context, 'terms_intro')}",
+            f"${get_price(amount):.2f}\n"
+            + ("\nHangi salak bedava 50 UC verir ki? 😅\n\nDEMO: Gerçek UC yüklemesi yapılmaz.\n" if amount == "50" else "\n")
+            + f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
         )
         return
