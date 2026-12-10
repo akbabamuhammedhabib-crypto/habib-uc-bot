@@ -30,6 +30,7 @@ ADMIN_IDS = {
 DATABASE_PATH = os.getenv("DATABASE_PATH", "habib_uc.sqlite3")
 
 PACKAGES = {
+    "50": "50 UC 🎭 ŞAKA DEMO",
     "30": "30 UC",
     "60": "60 UC",
     "325": "325 UC",
@@ -40,6 +41,7 @@ PACKAGES = {
 }
 
 DEFAULT_PRICES = {
+    "50": 0.00,
     "30": 0.49,
     "60": 0.99,
     "325": 4.99,
@@ -586,7 +588,9 @@ def order_summary_text(context):
 
 
 def order_summary_keyboard(context):
-    rows = [[InlineKeyboardButton("🎟 Kupon kodu gir", callback_data="coupon:enter")]]
+    rows = []
+    if context.user_data.get("package") != "50":
+        rows.append([InlineKeyboardButton("🎟 Kupon kodu gir", callback_data="coupon:enter")])
     if context.user_data.get("coupon"):
         rows.append([InlineKeyboardButton("❌ Kuponu kaldır", callback_data="coupon:remove")])
     rows.append([InlineKeyboardButton(tr(context, "payment"), callback_data="payment")])
@@ -942,6 +946,9 @@ async def callback_handler(update, context):
         return
 
     if data == "coupon:enter":
+        if context.user_data.get("package") == "50":
+            await query.answer("Şaka demo paketinde kupon kullanılamaz.", show_alert=True)
+            return
         if not context.user_data.get("package") or not context.user_data.get("player_id"):
             await query.edit_message_text("Önce paketini ve PUBG ID'ni seç.")
             return
@@ -1112,8 +1119,8 @@ async def callback_handler(update, context):
         try:
             order_id, final_price, rewards = save_order(
                 query.from_user, player_id, package,
-                coupon_code=coupon["code"] if coupon else None,
-                discount_percent=coupon["percent"] if coupon else 0,
+                coupon_code=coupon["code"] if coupon and package != "50" else None,
+                discount_percent=coupon["percent"] if coupon and package != "50" else 0,
             )
         except ValueError as exc:
             context.user_data.pop("coupon", None)
@@ -1135,10 +1142,17 @@ async def callback_handler(update, context):
             await query.message.reply_text(tr(context, "sticker_error"))
 
         await query.message.reply_text(tr(context, "card_notice"))
-        await query.edit_message_text(
-            tr(context, "demo_done", order_id=order_id)
-            + f"\nDemo toplamı: ${final_price:.2f}"
-        )
+        if package == "50":
+            await query.edit_message_text(
+                "🎭 ŞAKA DEMOSU TAMAMLANDI!\n\n"
+                "50 UC paketi $0.00 olarak denendi. 😄\n"
+                "Bu yalnızca testtir; gerçek UC gönderilmedi ve ödeme alınmadı."
+            )
+        else:
+            await query.edit_message_text(
+                tr(context, "demo_done", order_id=order_id)
+                + f"\nDemo toplamı: ${final_price:.2f}"
+            )
         for code, percent, milestone in rewards:
             try:
                 await context.bot.send_message(
