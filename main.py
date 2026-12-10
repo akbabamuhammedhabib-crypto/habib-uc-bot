@@ -741,7 +741,7 @@ async def show_admin_section(query, context, section):
                 "SELECT code, percent, active, user_id, used_by, milestone FROM coupons ORDER BY created_at DESC"
             ).fetchall()
         if rows:
-            body = "\\n".join(
+            body = "\n".join(
                 f"{r[0]} — %{r[1]} — "
                 f"{'Kullanıldı' if r[4] is not None else ('Aktif' if r[2] else 'Pasif')} "
                 f"| Kullanıcı: {r[3] if r[3] is not None else 'Genel'}"
@@ -750,18 +750,18 @@ async def show_admin_section(query, context, section):
         else:
             body = "Kayıtlı kupon yok."
         await query.edit_message_text(
-            "📋 TÜM KODLAR\\n\\n" + body,
+            "📋 TÜM KODLAR\n\n" + body,
             reply_markup=admin_back(),
         )
         return
 
     if section == "joke_code":
         await query.edit_message_text(
-            "🎭 ŞAKA KODU\\n\\n"
-            "Kod: /5000UCKuponu\\n"
-            "Kullanım: Kupon alanına 5000UCKuponu yazılır (başındaki / olmadan).\\n"
-            "İndirim: %100 demo indirim\\n"
-            "Kullanım sınırı: Sınırsız\\n\\n"
+            "🎭 ŞAKA KODU\n\n"
+            "Kod: /5000UCKuponu\n"
+            "Kullanım: Kupon alanına 5000UCKuponu yazılır (başındaki / olmadan).\n"
+            "İndirim: %100 demo indirim\n"
+            "Kullanım sınırı: Sınırsız\n\n"
             "⚠️ Yalnızca demo gösterimidir. Gerçek UC veya para vermez.",
             reply_markup=admin_back(),
         )
