@@ -413,6 +413,26 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
             if changed != 1:
                 raise ValueError("Kupon aynı anda başka bir işlemde kullanılmış.")
 
+            # Kullanılan kuponun yalnızca ilk 3 karakterini yenile.
+            # Eski kod artık veritabanında bulunmaz; diğer kuponlara dokunulmaz.
+            while True:
+                new_prefix = "".join(
+                    secrets.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+                    for _ in range(3)
+                )
+                new_code = new_prefix + used_coupon[0][3:]
+                collision = con.execute(
+                    "SELECT 1 FROM coupons WHERE code=?",
+                    (new_code,),
+                ).fetchone()
+                if not collision:
+                    break
+
+            con.execute(
+                "UPDATE coupons SET code=? WHERE code=? AND user_id=?",
+                (new_code, used_coupon[0], user.id),
+            )
+
         qualified_count = 0
         rewards = []
         if int(package) >= 660:
