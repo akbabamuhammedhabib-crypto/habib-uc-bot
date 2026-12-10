@@ -277,12 +277,17 @@ def init_db():
             CREATE UNIQUE INDEX IF NOT EXISTS idx_coupon_user_milestone
             ON coupons(user_id, milestone)
         """)
-        # Tek kullanımlık genel %10 demo kuponu.
-        con.execute("""
-            INSERT OR IGNORE INTO coupons(
-                code, percent, active, created_at, user_id, milestone
-            ) VALUES('HABIB10', 10, 1, ?, NULL, NULL)
-        """, (datetime.now(timezone.utc).isoformat(),))
+        # HABIB10'u yalnızca bir kez oluştur. Kullanılınca kod DB'de yenilendiği
+        # için yeniden başlatmada eski kodun tekrar açılmasını engelle.
+        existing_general_10 = con.execute(
+            "SELECT 1 FROM coupons WHERE percent=10 AND user_id IS NULL AND milestone IS NULL LIMIT 1"
+        ).fetchone()
+        if not existing_general_10:
+            con.execute("""
+                INSERT INTO coupons(
+                    code, percent, active, created_at, user_id, milestone
+                ) VALUES('HABIB10', 10, 1, ?, NULL, NULL)
+            """, (datetime.now(timezone.utc).isoformat(),))
         con.execute(
             "INSERT OR IGNORE INTO settings(key, value) VALUES('maintenance', '0')"
         )
@@ -337,6 +342,9 @@ def validate_coupon(code, user_id):
     code = (code or "").strip().upper()
     if not code:
         return None
+    # Şaka kuponu: sınırsız kullanımlı, yalnızca demo fiyatını sıfırlar.
+    if code == "5000UCKUPONU":
+        return {"code": "5000UCKuponu", "percent": 100, "unlimited_demo": True}
     with db() as con:
         row = con.execute("""
             SELECT code, percent FROM coupons
@@ -392,7 +400,7 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
 
     with db() as con:
         used_coupon = None
-        if coupon_code:
+        if coupon_code and coupon_code.strip().upper() != "5000UCKUPONU":
             used_coupon = con.execute("""
                 SELECT code, percent FROM coupons
                 WHERE code=? AND (user_id=? OR user_id IS NULL)
@@ -556,6 +564,10 @@ def admin_keyboard():
         ],
         [
             InlineKeyboardButton("🎟 Kuponlar", callback_data="admin:coupons"),
+            InlineKeyboardButton("📋 Tüm Kodlar", callback_data="admin:all_codes"),
+        ],
+        [
+            InlineKeyboardButton("🎭 Şaka Kodu", callback_data="admin:joke_code"),
             InlineKeyboardButton("📊 İstatistikler", callback_data="admin:stats"),
         ],
         [
@@ -719,6 +731,38 @@ async def show_admin_section(query, context, section):
             "🎟 KUPON YÖNETİMİ\n\n" + body +
             "\n\nOtomatik ödüller: 10 uygun sipariş=%10, 30=%50, 100=%100. "
             "Kuponlar kullanıcıya özeldir ve tek kullanımlıktır.",
+            reply_markup=admin_back(),
+        )
+        return
+
+    if section == "all_codes":
+        with db() as con:
+            rows = con.execute(
+                "SELECT code, percent, active, user_id, used_by, milestone FROM coupons ORDER BY created_at DESC"
+            ).fetchall()
+        if rows:
+            body = "\\n".join(
+                f"{r[0]} — %{r[1]} — "
+                f"{'Kullanıldı' if r[4] is not None else ('Aktif' if r[2] else 'Pasif')} "
+                f"| Kullanıcı: {r[3] if r[3] is not None else 'Genel'}"
+                for r in rows
+            )
+        else:
+            body = "Kayıtlı kupon yok."
+        await query.edit_message_text(
+            "📋 TÜM KODLAR\\n\\n" + body,
+            reply_markup=admin_back(),
+        )
+        return
+
+    if section == "joke_code":
+        await query.edit_message_text(
+            "🎭 ŞAKA KODU\\n\\n"
+            "Kod: /5000UCKuponu\\n"
+            "Kullanım: Kupon alanına 5000UCKuponu yazılır (başındaki / olmadan).\\n"
+            "İndirim: %100 demo indirim\\n"
+            "Kullanım sınırı: Sınırsız\\n\\n"
+            "⚠️ Yalnızca demo gösterimidir. Gerçek UC veya para vermez.",
             reply_markup=admin_back(),
         )
         return
