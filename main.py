@@ -248,9 +248,32 @@ def init_db():
             CREATE TABLE IF NOT EXISTS coupons (
                 code TEXT PRIMARY KEY,
                 percent INTEGER,
-                active INTEGER DEFAULT 0,
-                created_at TEXT
+                active INTEGER DEFAULT 1,
+                created_at TEXT,
+                user_id INTEGER,
+                milestone INTEGER,
+                used_by INTEGER,
+                used_at TEXT,
+                used_order_id INTEGER
             )
+        """)
+        # Eski veritabanlarina yeni alanlari guvenli sekilde ekle.
+        for table, column, definition in [
+            ("orders", "original_price", "REAL DEFAULT 0"),
+            ("orders", "discount_percent", "INTEGER DEFAULT 0"),
+            ("orders", "coupon_code", "TEXT"),
+            ("coupons", "user_id", "INTEGER"),
+            ("coupons", "milestone", "INTEGER"),
+            ("coupons", "used_by", "INTEGER"),
+            ("coupons", "used_at", "TEXT"),
+            ("coupons", "used_order_id", "INTEGER"),
+        ]:
+            existing = {row[1] for row in con.execute(f"PRAGMA table_info({table})")}
+            if column not in existing:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        con.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_coupon_user_milestone
+            ON coupons(user_id, milestone)
         """)
         con.execute(
             "INSERT OR IGNORE INTO settings(key, value) VALUES('maintenance', '0')"
@@ -302,26 +325,105 @@ def register_user(user):
         ))
 
 
-def save_order(user, player_id, package):
+def validate_coupon(code, user_id):
+    code = (code or "").strip().upper()
+    if not code:
+        return None
     with db() as con:
+        row = con.execute("""
+            SELECT code, percent FROM coupons
+            WHERE code=? AND user_id=? AND active=1 AND used_by IS NULL
+        """, (code, user_id)).fetchone()
+    return {"code": row[0], "percent": int(row[1])} if row else None
+
+
+def coupon_progress(user_id):
+    with db() as con:
+        count = con.execute("""
+            SELECT COUNT(*) FROM orders
+            WHERE telegram_id=? AND CAST(package AS INTEGER)>=660
+              AND status='demo_completed'
+        """, (user_id,)).fetchone()[0]
+        coupons = con.execute("""
+            SELECT code, percent, milestone, used_by
+            FROM coupons WHERE user_id=? ORDER BY milestone
+        """, (user_id,)).fetchall()
+    return count, coupons
+
+
+def award_milestone_coupons(con, user_id, qualified_count):
+    rewards = []
+    for milestone, percent in ((10, 10), (30, 50), (100, 100)):
+        if qualified_count < milestone:
+            continue
+        exists = con.execute(
+            "SELECT 1 FROM coupons WHERE user_id=? AND milestone=?",
+            (user_id, milestone),
+        ).fetchone()
+        if exists:
+            continue
+        code = f"HABIB{percent}-{secrets.token_hex(3).upper()}"
+        con.execute("""
+            INSERT INTO coupons(
+                code, percent, active, created_at, user_id, milestone
+            ) VALUES(?, ?, 1, ?, ?, ?)
+        """, (
+            code, percent, datetime.now(timezone.utc).isoformat(),
+            user_id, milestone,
+        ))
+        rewards.append((code, percent, milestone))
+    return rewards
+
+
+def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
+    base_price = get_price(package)
+    discount_percent = int(discount_percent or 0)
+    final_price = round(base_price * (100 - discount_percent) / 100, 2)
+    now = datetime.now(timezone.utc).isoformat()
+
+    with db() as con:
+        used_coupon = None
+        if coupon_code:
+            used_coupon = con.execute("""
+                SELECT code, percent FROM coupons
+                WHERE code=? AND user_id=? AND active=1 AND used_by IS NULL
+            """, (coupon_code.upper(), user.id)).fetchone()
+            if not used_coupon or int(used_coupon[1]) != discount_percent:
+                raise ValueError("Kupon geçersiz, kullanılmış veya bu hesaba ait değil.")
+
         cur = con.execute("""
             INSERT INTO orders(
                 telegram_id, username, full_name, player_id,
-                package, uc_amount, price, status, created_at
+                package, uc_amount, price, status, created_at,
+                original_price, discount_percent, coupon_code
             )
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            user.id,
-            user.username or "",
-            user.full_name or "",
-            player_id,
-            package,
-            int(package),
-            get_price(package),
-            "demo_completed",
-            datetime.now(timezone.utc).isoformat(),
+            user.id, user.username or "", user.full_name or "", player_id,
+            package, int(package), final_price, "demo_completed", now,
+            base_price, discount_percent, coupon_code.upper() if coupon_code else None,
         ))
-        return cur.lastrowid
+        order_id = cur.lastrowid
+
+        if used_coupon:
+            changed = con.execute("""
+                UPDATE coupons SET used_by=?, used_at=?, used_order_id=?, active=0
+                WHERE code=? AND user_id=? AND active=1 AND used_by IS NULL
+            """, (user.id, now, order_id, used_coupon[0], user.id)).rowcount
+            if changed != 1:
+                raise ValueError("Kupon aynı anda başka bir işlemde kullanılmış.")
+
+        qualified_count = 0
+        rewards = []
+        if int(package) >= 660:
+            qualified_count = con.execute("""
+                SELECT COUNT(*) FROM orders
+                WHERE telegram_id=? AND CAST(package AS INTEGER)>=660
+                  AND status='demo_completed'
+            """, (user.id,)).fetchone()[0]
+            rewards = award_milestone_coupons(con, user.id, qualified_count)
+
+    return order_id, final_price, rewards
 
 
 def save_support(user, message):
@@ -376,6 +478,9 @@ def main_keyboard(context):
             InlineKeyboardButton(
                 tr(context, "support"), callback_data="support:new"
             ),
+        ],
+        [
+            InlineKeyboardButton("🎟 Kuponlarım / İlerlemem", callback_data="coupon:progress")
         ],
         [
             InlineKeyboardButton(
@@ -434,6 +539,39 @@ def admin_back():
     return InlineKeyboardMarkup([[
         InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")
     ]])
+
+
+def order_summary_text(context):
+    package = context.user_data.get("package", "")
+    player_id = context.user_data.get("player_id", "")
+    base = get_price(package)
+    coupon = context.user_data.get("coupon")
+    percent = int(coupon["percent"]) if coupon else 0
+    final = round(base * (100 - percent) / 100, 2)
+    lang = context.user_data.get("lang", "en")
+    labels = {
+        "tr": ("📋 SİPARİŞ ÖZETİ", "Paket", "PUBG ID", "İndirim", "Kupon", "Toplam"),
+        "en": ("📋 ORDER SUMMARY", "Package", "PUBG ID", "Discount", "Coupon", "Total"),
+        "ar": ("📋 ملخص الطلب", "الباقة", "معرف PUBG", "الخصم", "القسيمة", "الإجمالي"),
+        "ku": ("📋 KURTEYA SIPARÎŞÊ", "Pakêt", "Nasnameya PUBG", "Daxistin", "Kupon", "Tevahî"),
+    }
+    title, package_label, id_label, discount_label, coupon_label, total_label = labels.get(lang, labels["en"])
+    coupon_line = coupon["code"] if coupon else ("Yok" if lang == "tr" else "None")
+    return (
+        f"{title}\n\n{package_label}: {PACKAGES.get(package, package)}"
+        f"\n{id_label}: {player_id}\n{discount_label}: %{percent}"
+        f"\n{coupon_label}: {coupon_line}\n{total_label}: ${final:.2f}"
+        "\n\nDEMO: Gerçek ödeme veya UC teslimatı yapılmaz."
+    )
+
+
+def order_summary_keyboard(context):
+    rows = [[InlineKeyboardButton("🎟 Kupon kodu gir", callback_data="coupon:enter")]]
+    if context.user_data.get("coupon"):
+        rows.append([InlineKeyboardButton("❌ Kuponu kaldır", callback_data="coupon:remove")])
+    rows.append([InlineKeyboardButton(tr(context, "payment"), callback_data="payment")])
+    rows.append([InlineKeyboardButton(tr(context, "cancel"), callback_data="cancel")])
+    return InlineKeyboardMarkup(rows)
 
 
 # =====================================================
@@ -545,7 +683,8 @@ async def show_admin_section(query, context, section):
 
         await query.edit_message_text(
             "🎟 KUPON YÖNETİMİ\n\n" + body +
-            "\n\nMüşterilere uygulanan indirim şu anda %0. Kupon kullanımı kapalıdır.",
+            "\n\nOtomatik ödüller: 10 uygun sipariş=%10, 30=%50, 100=%100. "
+            "Kuponlar kullanıcıya özeldir ve tek kullanımlıktır.",
             reply_markup=admin_back(),
         )
         return
@@ -758,6 +897,45 @@ async def callback_handler(update, context):
         await show_admin_section(query, context, section)
         return
 
+    if data == "coupon:progress":
+        count, coupons = coupon_progress(query.from_user.id)
+        next_target = next((n for n in (10, 30, 100) if count < n), None)
+        progress = f"Uygun alışveriş: {count} (660 UC ve üzeri)"
+        progress += f"\nSonraki ödül: {next_target}. alışveriş" if next_target else "\nTüm ödül hedeflerine ulaştın!"
+        if coupons:
+            coupon_lines = [
+                f"{row[0]} — %{row[1]} — {'Kullanıldı' if row[3] else 'Hazır'}"
+                for row in coupons
+            ]
+            coupon_text = "\n".join(coupon_lines)
+        else:
+            coupon_text = "Henüz kupon kazanmadın."
+        await query.edit_message_text(
+            "🎟 KUPONLARIM\n\n" + progress + "\n\n" + coupon_text
+            + "\n\nNot: Demo siparişleri ilerlemeye sayılır; gerçek satış değildir.",
+            reply_markup=InlineKeyboardMarkup([[
+                InlineKeyboardButton("⬅️ Ana menü", callback_data="customer:home")
+            ]]),
+        )
+        return
+
+    if data == "coupon:enter":
+        if not context.user_data.get("package") or not context.user_data.get("player_id"):
+            await query.answer("Önce paketini ve PUBG ID'ni seç.", show_alert=True)
+            return
+        context.user_data["stage"] = "coupon"
+        await query.edit_message_text(
+            "🎟 Sana ait kupon kodunu gönder.\nİptal etmek için /cancel yaz."
+        )
+        return
+
+    if data == "coupon:remove":
+        context.user_data.pop("coupon", None)
+        await query.edit_message_text(
+            order_summary_text(context), reply_markup=order_summary_keyboard(context)
+        )
+        return
+
     # Dil seçimi
     if data.startswith("language:"):
         lang = data.split(":", 1)[1]
@@ -906,7 +1084,20 @@ async def callback_handler(update, context):
             await query.edit_message_text(tr(context, "start_again"))
             return
 
-        order_id = save_order(query.from_user, player_id, package)
+        coupon = context.user_data.get("coupon")
+        try:
+            order_id, final_price, rewards = save_order(
+                query.from_user, player_id, package,
+                coupon_code=coupon["code"] if coupon else None,
+                discount_percent=coupon["percent"] if coupon else 0,
+            )
+        except ValueError as exc:
+            context.user_data.pop("coupon", None)
+            await query.edit_message_text(
+                f"{exc}\n\n{order_summary_text(context)}",
+                reply_markup=order_summary_keyboard(context),
+            )
+            return
         lang = context.user_data.get("lang", "en")
         context.user_data.clear()
         context.user_data["lang"] = lang
@@ -922,7 +1113,17 @@ async def callback_handler(update, context):
         await query.message.reply_text(tr(context, "card_notice"))
         await query.edit_message_text(
             tr(context, "demo_done", order_id=order_id)
+            + f"\nDemo toplamı: ${final_price:.2f}"
         )
+        for code, percent, milestone in rewards:
+            try:
+                await context.bot.send_message(
+                    chat_id=query.from_user.id,
+                    text=f"🎉 Tebrikler! {milestone} uygun alışveriş hedefine ulaştın. "
+                         f"Yeni kuponun: {code} (%{percent}). Tek kullanımlık ve hesabına özeldir."
+                )
+            except Exception:
+                logger.exception("Coupon reward notification failed.")
         return
 
     if data == "cancel":
@@ -1026,6 +1227,23 @@ async def text_handler(update, context):
 
     stage = context.user_data.get("stage")
 
+    if stage == "coupon":
+        context.user_data.pop("stage", None)
+        found = validate_coupon(text, user.id)
+        if not found:
+            await message.reply_text(
+                "❌ Kupon geçersiz, kullanılmış veya başka hesaba ait. "
+                "Doğru kodu tekrar gönder ya da /cancel yaz."
+            )
+            context.user_data["stage"] = "coupon"
+            return
+        context.user_data["coupon"] = found
+        await message.reply_text(
+            "✅ Kupon uygulandı!\n\n" + order_summary_text(context),
+            reply_markup=order_summary_keyboard(context),
+        )
+        return
+
     if stage == "support":
         if len(text) > 2000:
             await message.reply_text("Mesaj çok uzun. En fazla 2000 karakter gönder.")
@@ -1066,18 +1284,8 @@ async def text_handler(update, context):
         context.user_data["stage"] = "payment"
 
         await message.reply_text(
-            tr(
-                context,
-                "order",
-                package=PACKAGES[package],
-                player_id=text,
-                price=f"{get_price(package):.2f}",
-            ),
-            reply_markup=InlineKeyboardMarkup([[
-                InlineKeyboardButton(
-                    tr(context, "payment"), callback_data="payment"
-                )
-            ]]),
+            order_summary_text(context),
+            reply_markup=order_summary_keyboard(context),
         )
         return
 
