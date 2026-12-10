@@ -277,6 +277,12 @@ def init_db():
             CREATE UNIQUE INDEX IF NOT EXISTS idx_coupon_user_milestone
             ON coupons(user_id, milestone)
         """)
+        # Tek kullanımlık genel %10 demo kuponu.
+        con.execute("""
+            INSERT OR IGNORE INTO coupons(
+                code, percent, active, created_at, user_id, milestone
+            ) VALUES('HABIB10', 10, 1, ?, NULL, NULL)
+        """, (datetime.now(timezone.utc).isoformat(),))
         con.execute(
             "INSERT OR IGNORE INTO settings(key, value) VALUES('maintenance', '0')"
         )
@@ -334,7 +340,8 @@ def validate_coupon(code, user_id):
     with db() as con:
         row = con.execute("""
             SELECT code, percent FROM coupons
-            WHERE code=? AND user_id=? AND active=1 AND used_by IS NULL
+            WHERE code=? AND (user_id=? OR user_id IS NULL)
+              AND active=1 AND used_by IS NULL
         """, (code, user_id)).fetchone()
     return {"code": row[0], "percent": int(row[1])} if row else None
 
@@ -388,7 +395,8 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
         if coupon_code:
             used_coupon = con.execute("""
                 SELECT code, percent FROM coupons
-                WHERE code=? AND user_id=? AND active=1 AND used_by IS NULL
+                WHERE code=? AND (user_id=? OR user_id IS NULL)
+                  AND active=1 AND used_by IS NULL
             """, (coupon_code.upper(), user.id)).fetchone()
             if not used_coupon or int(used_coupon[1]) != discount_percent:
                 raise ValueError("Kupon geçersiz, kullanılmış veya bu hesaba ait değil.")
@@ -431,7 +439,7 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
                     break
 
             con.execute(
-                "UPDATE coupons SET code=? WHERE code=? AND user_id=?",
+                "UPDATE coupons SET code=? WHERE code=? AND (user_id=? OR user_id IS NULL)",
                 (new_code, used_coupon[0], user.id),
             )
 
