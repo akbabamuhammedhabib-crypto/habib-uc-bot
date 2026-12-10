@@ -343,8 +343,8 @@ def validate_coupon(code, user_id):
     if not code:
         return None
     # Şaka kuponu: sınırsız kullanımlı, yalnızca demo fiyatını sıfırlar.
-    if code == "5000UCKUPONU":
-        return {"code": "5000UCKuponu", "percent": 100, "unlimited_demo": True}
+    if code == "5000UCHEDIYESI":
+        return {"code": "5000UCHediyesi", "percent": 100, "unlimited_demo": True}
     with db() as con:
         row = con.execute("""
             SELECT code, percent FROM coupons
@@ -400,7 +400,7 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
 
     with db() as con:
         used_coupon = None
-        if coupon_code and coupon_code.strip().upper() != "5000UCKUPONU":
+        if coupon_code and coupon_code.strip().upper() != "5000UCHEDIYESI":
             used_coupon = con.execute("""
                 SELECT code, percent FROM coupons
                 WHERE code=? AND (user_id=? OR user_id IS NULL)
@@ -758,11 +758,12 @@ async def show_admin_section(query, context, section):
     if section == "joke_code":
         await query.edit_message_text(
             "🎭 ŞAKA KODU\n\n"
-            "Kod: /5000UCKuponu\n"
-            "Kullanım: Kupon alanına 5000UCKuponu yazılır (başındaki / olmadan).\n"
+            "Kod: /5000UCHediyesi\n"
+            "Kullanım: Kupon alanına 5000UCHediyesi yazılır (başındaki / olmadan).\n"
             "İndirim: %100 demo indirim\n"
-            "Kullanım sınırı: Sınırsız\n\n"
-            "⚠️ Yalnızca demo gösterimidir. Gerçek UC veya para vermez.",
+            "Kullanım sınırı: Sınırsız\n"
+            "Görünürlük: Yalnızca bu yönetici bölümünde gösterilir.\n\n"
+            "⚠️ Şaka/demo amaçlıdır; gerçek 5000 UC veya para vermez.",
             reply_markup=admin_back(),
         )
         return
@@ -1329,10 +1330,18 @@ async def text_handler(update, context):
             context.user_data["stage"] = "coupon"
             return
         context.user_data["coupon"] = found
-        await message.reply_text(
-            "✅ Kupon uygulandı!\n\n" + order_summary_text(context),
-            reply_markup=order_summary_keyboard(context),
-        )
+        if found.get("unlimited_demo"):
+            await message.reply_text(
+                "🎭 Xırremın Kim 5000UC yi Bedava verir? 😄\n\n"
+                "Şaka kuponu uygulandı: %100 demo indirim. Gerçek UC verilmez.\n\n"
+                + order_summary_text(context),
+                reply_markup=order_summary_keyboard(context),
+            )
+        else:
+            await message.reply_text(
+                "✅ Kupon uygulandı!\n\n" + order_summary_text(context),
+                reply_markup=order_summary_keyboard(context),
+            )
         return
 
     if stage == "support":
