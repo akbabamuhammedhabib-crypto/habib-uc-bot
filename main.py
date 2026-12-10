@@ -446,8 +446,14 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
                 if not collision:
                     break
 
+            # Kupon yenilenir: yeni kod aktif olur, eski kullanım bilgisi temizlenir.
+            # Genel kuponlarda user_id NULL olabileceği için iki türü de kapsar.
             con.execute(
-                "UPDATE coupons SET code=? WHERE code=? AND (user_id=? OR user_id IS NULL)",
+                """
+                UPDATE coupons
+                SET code=?, active=1, used_by=NULL, used_at=NULL, used_order_id=NULL
+                WHERE code=? AND (user_id=? OR user_id IS NULL)
+                """,
                 (new_code, used_coupon[0], user.id),
             )
 
@@ -714,24 +720,55 @@ async def show_admin_section(query, context, section):
     if section == "coupons":
         with db() as con:
             rows = con.execute(
-                "SELECT code, percent, active, user_id, used_by FROM coupons ORDER BY created_at DESC LIMIT 20"
+                """
+                SELECT c.code, c.percent, c.active, c.user_id, c.used_by,
+                       c.milestone, u.full_name, u.username
+                FROM coupons c
+                LEFT JOIN users u ON u.telegram_id=c.user_id
+                ORDER BY c.created_at DESC
+                LIMIT 35
+                """
             ).fetchall()
+            total = con.execute("SELECT COUNT(*) FROM coupons").fetchone()[0]
+            active_count = con.execute(
+                "SELECT COUNT(*) FROM coupons WHERE active=1 AND used_by IS NULL"
+            ).fetchone()[0]
 
         if rows:
-            body = "\n".join(
-                f"{r[0]} — %{r[1]} — "
-                f"{'Kullanıldı' if r[4] is not None else ('Aktif' if r[2] else 'Pasif')} "
-                f"| Kullanıcı: {r[3] if r[3] is not None else 'Genel'}"
-                for r in rows
-            )
+            lines = []
+            for row in rows:
+                status = "🟢 Aktif" if row[2] and row[4] is None else (
+                    "🔴 Kullanıldı" if row[4] is not None else "⚪ Pasif"
+                )
+                owner = (
+                    f"{row[6] or 'Müşteri'} (@{row[7]}) — ID: {row[3]}"
+                    if row[3] is not None else "Genel kupon"
+                )
+                target = f" | Hedef: {row[5]} alışveriş" if row[5] else ""
+                lines.append(
+                    f"🎟 {row[0]} — %{row[1]} — {status}\n"
+                    f"   {owner}{target}"
+                )
+            body = "\n\n".join(lines)
         else:
-            body = "Henüz kupon kaydı yok."
+            body = "Kupon kaydı bulunamadı. HABIB10 başlangıç kuponu da burada görünmelidir."
 
         await query.edit_message_text(
-            "🎟 KUPON YÖNETİMİ\n\n" + body +
-            "\n\nOtomatik ödüller: 10 uygun sipariş=%10, 30=%50, 100=%100. "
-            "Kuponlar kullanıcıya özeldir ve tek kullanımlıktır.",
-            reply_markup=admin_back(),
+            "🎟 TÜM İNDİRİM KUPONLARI\n\n"
+            f"Toplam kayıt: {total} | Aktif: {active_count}\n\n"
+            + body
+            + "\n\nOTOMATİK ÖDÜLLER\n"
+            "• 10 uygun alışveriş: %10\n"
+            "• 30 uygun alışveriş: %50\n"
+            "• 100 uygun alışveriş: %100\n\n"
+            "Yeni ödül müşteriye verildiğinde listeye eklenir. "
+            "Bir kupon kullanıldığında kod otomatik yenilenir ve tekrar Aktif görünür. "
+            "Listeyi yeniden açmak güncel verileri gösterir.\n"
+            "Not: Bunlar demo kuponlarıdır; gerçek ödeme/UC işlemi yapılmaz.",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("🔄 Listeyi yenile", callback_data="admin:coupons")],
+                [InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")],
+            ]),
         )
         return
 
