@@ -23,6 +23,21 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# ==========================================
+# YÖNETİCİ AYARLARI
+# ==========================================
+
+ADMIN_IDS = {
+    int(x.strip())
+    for x in os.getenv("ADMIN_IDS", "8584344458").split(",")
+    if x.strip().isdigit()
+}
+
+
+# ==========================================
+# UC PAKETLERİ
+# ==========================================
+
 PACKAGES = {
     "60": "60 UC",
     "325": "325 UC",
@@ -181,7 +196,7 @@ TEXTS = {
         "welcome": "🐤 HABIB UC BOT\n\nBi xêr hatî!\nJi kerema xwe pakêtek UC hilbijêre.\n\nEv guhertoya DEMO ye.",
         "choose_language": "🌍 Zimanê xwe hilbijêre:",
         "packages": "Ji kerema xwe pakêtek UC hilbijêre:",
-        "discount": "🎟 KODA DAŞÎNÊ\n\nKoda xwe ya daxistinê bişîne.\nJi bo betalkirinê /start binivîse.",
+        "discount": "🎟 KODA DAXISTINÊ\n\nKoda xwe ya daxistinê bişîne.\nJi bo betalkirinê /start binivîse.",
         "invalid_code": "❌ Koda daxistinê nederbasdar e.",
         "used_code": "❌ Ev kod berê hatiye bikaranîn.",
         "discount_ok": "✅ Koda daxistina demo hate pejirandin.\nDaxistin: 10%\n\nEv tenê daxistineke demo ye.",
@@ -215,7 +230,9 @@ TEXTS = {
 
 def tr(context, key, **kwargs):
     lang = context.user_data.get("lang", "en")
-    template = TEXTS.get(lang, TEXTS["en"]).get(key, TEXTS["en"].get(key, key))
+    template = TEXTS.get(lang, TEXTS["en"]).get(
+        key, TEXTS["en"].get(key, key)
+    )
     return template.format(**kwargs)
 
 
@@ -233,7 +250,6 @@ def language_keyboard():
 
 
 def main_keyboard(context):
-    lang = context.user_data.get("lang", "en")
     rows = []
     package_items = list(PACKAGES.items())
 
@@ -306,6 +322,70 @@ def terms_keyboard(context):
     return InlineKeyboardMarkup(rows)
 
 
+# ==========================================
+# YÖNETİCİ PANELİ
+# ==========================================
+
+async def admin_panel(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+    message = update.effective_message
+
+    if not user or user.id not in ADMIN_IDS:
+        await message.reply_text(
+            "⛔ Bu alana erişim yetkiniz yok."
+        )
+        logger.warning("Yetkisiz yönetici giriş denemesi.")
+        return
+
+    username = (
+        f"@{user.username}"
+        if user.username
+        else "Kullanıcı adı yok"
+    )
+
+    keyboard = InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton(
+                "📦 Siparişler",
+                callback_data="admin:orders",
+            ),
+            InlineKeyboardButton(
+                "👥 Müşteriler",
+                callback_data="admin:customers",
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                "🎟 İndirim Kodları",
+                callback_data="admin:coupons",
+            ),
+            InlineKeyboardButton(
+                "📊 İstatistikler",
+                callback_data="admin:stats",
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                "💬 Destek Mesajları",
+                callback_data="admin:support",
+            ),
+        ],
+    ])
+
+    await message.reply_text(
+        "🐤 HABIB UC\n"
+        "━━━━━━━━━━━━━━━━\n"
+        "🛠 YÖNETİCİ PANELİ\n\n"
+        "✅ Yönetici doğrulandı.\n\n"
+        f"👤 Yönetici: {user.full_name}\n"
+        f"🔹 Kullanıcı adı: {username}\n"
+        f"🆔 Telegram ID: {user.id}\n\n"
+        "🔐 Yetki: YÖNETİCİ\n\n"
+        "Aşağıdaki yönetim bölümünü seç:",
+        reply_markup=keyboard,
+    )
+
+
 async def show_terms(update, context):
     query = update.callback_query
     await query.edit_message_text(
@@ -345,6 +425,66 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     data = query.data or ""
+
+    # Yönetici butonları: yalnızca yetkili Telegram ID'leri erişebilir.
+    if data.startswith("admin:"):
+        user = query.from_user
+
+        if user.id not in ADMIN_IDS:
+            await query.answer(
+                "⛔ Yetkiniz yok.",
+                show_alert=True,
+            )
+            return
+
+        section = data.split(":", 1)[1]
+        section_names = {
+            "orders": "📦 Siparişler",
+            "customers": "👥 Müşteriler",
+            "coupons": "🎟 İndirim Kodları",
+            "stats": "📊 İstatistikler",
+            "support": "💬 Destek Mesajları",
+        }
+
+        await query.edit_message_text(
+            f"🛠 YÖNETİCİ PANELİ\n\n"
+            f"{section_names.get(section, 'Bölüm')}\n\n"
+            "Bu bölümün işlevleri sonraki aşamada eklenecek.",
+            reply_markup=InlineKeyboardMarkup([
+                [
+                    InlineKeyboardButton(
+                        "⬅️ Yönetici Paneline Dön",
+                        callback_data="admin:home",
+                    )
+                ]
+            ]),
+        )
+        return
+
+    if data == "admin:home":
+        user = query.from_user
+        if user.id not in ADMIN_IDS:
+            return
+
+        await query.edit_message_text(
+            "🐤 HABIB UC\n"
+            "🛠 YÖNETİCİ PANELİ\n\n"
+            "Yönetim bölümünü seç:",
+            reply_markup=InlineKeyboardMarkup([
+                [
+                    InlineKeyboardButton("📦 Siparişler", callback_data="admin:orders"),
+                    InlineKeyboardButton("👥 Müşteriler", callback_data="admin:customers"),
+                ],
+                [
+                    InlineKeyboardButton("🎟 İndirim Kodları", callback_data="admin:coupons"),
+                    InlineKeyboardButton("📊 İstatistikler", callback_data="admin:stats"),
+                ],
+                [
+                    InlineKeyboardButton("💬 Destek Mesajları", callback_data="admin:support"),
+                ],
+            ]),
+        )
+        return
 
     if data.startswith("language:"):
         lang = data.split(":", 1)[1]
@@ -606,6 +746,15 @@ def main():
     application.add_handler(
         CommandHandler("start", start)
     )
+
+    # YÖNETİCİ KOMUTLARI
+    application.add_handler(
+        CommandHandler("admin8584344458", admin_panel)
+    )
+    application.add_handler(
+        CommandHandler("admin", admin_panel)
+    )
+
     application.add_handler(
         CommandHandler("cancel", cancel)
     )
