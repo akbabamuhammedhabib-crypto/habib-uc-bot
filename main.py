@@ -1224,14 +1224,6 @@ async def callback_handler(update, context):
         context.user_data.clear()
         context.user_data["lang"] = lang
 
-        try:
-            await query.message.reply_sticker(
-                sticker="CAACAgIAAxkBAAFZDsxrGpcejaF0h-q3doI9unRSTR7siQACSQIAAladvQoqlwydCFMhDj0E"
-            )
-        except Exception:
-            logger.exception("Duck sticker could not be sent.")
-            await query.message.reply_text(tr(context, "sticker_error"))
-
         await query.message.reply_text(tr(context, "card_notice"))
         if package == "50":
             await query.edit_message_text(
@@ -1373,6 +1365,10 @@ async def text_handler(update, context):
                 "Şaka kuponu uygulandı: %100 demo indirim. Gerçek UC verilmez.\n\n"
                 + order_summary_text(context),
                 reply_markup=order_summary_keyboard(context),
+            )
+            # Bu sticker yalnızca özel şaka kuponu uygulandığında gönderilir.
+            await message.reply_sticker(
+                sticker="CAACAgIAAxkBAAFZEn1rGuyPfLyf6oQJMBiaBzLHG51A_AACEj0AAhJzsUqHrGWw3GuUwz0E"
             )
         else:
             await message.reply_text(
