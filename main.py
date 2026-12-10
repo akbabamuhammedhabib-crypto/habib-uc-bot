@@ -670,12 +670,14 @@ async def show_admin_section(query, context, section):
     if section == "coupons":
         with db() as con:
             rows = con.execute(
-                "SELECT code, percent, active FROM coupons ORDER BY created_at DESC LIMIT 20"
+                "SELECT code, percent, active, user_id, used_by FROM coupons ORDER BY created_at DESC LIMIT 20"
             ).fetchall()
 
         if rows:
             body = "\n".join(
-                f"{r[0]} — %{r[1]} — {'Aktif' if r[2] else 'Pasif'}"
+                f"{r[0]} — %{r[1]} — "
+                f"{'Kullanıldı' if r[4] is not None else ('Aktif' if r[2] else 'Pasif')} "
+                f"| Kullanıcı: {r[3] if r[3] is not None else 'Genel'}"
                 for r in rows
             )
         else:
@@ -921,7 +923,7 @@ async def callback_handler(update, context):
 
     if data == "coupon:enter":
         if not context.user_data.get("package") or not context.user_data.get("player_id"):
-            await query.answer("Önce paketini ve PUBG ID'ni seç.", show_alert=True)
+            await query.edit_message_text("Önce paketini ve PUBG ID'ni seç.")
             return
         context.user_data["stage"] = "coupon"
         await query.edit_message_text(
@@ -1008,6 +1010,8 @@ async def callback_handler(update, context):
             return
 
         context.user_data["package"] = amount
+        context.user_data.pop("coupon", None)
+        context.user_data.pop("player_id", None)
         context.user_data["terms_accepted"] = False
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
