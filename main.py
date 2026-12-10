@@ -263,24 +263,17 @@ async def callback_handler(
         return
 
     if data == "finish_demo":
-        sticker_id = os.environ.get(
-            "DUCK_STICKER_FILE_ID",
-            "",
-        ).strip()
-
         context.user_data.clear()
 
-        if sticker_id:
-            try:
-                await query.message.reply_sticker(
-                    sticker=sticker_id
-                )
-            except Exception:
-                logger.exception("Ördek çıkartması gönderilemedi.")
-                await query.message.reply_text("🦆")
-
-        else:
-            await query.message.reply_text("🦆")
+        try:
+            await query.message.reply_sticker(
+                sticker="CAACAgIAAxkBAAFZDsxrGpcejaF0h-q3doI9unRSTR7siQACSQIAAladvQoqlwydCFMhDj0E"
+            )
+        except Exception:
+            logger.exception("Ördek çıkartması gönderilemedi.")
+            await query.message.reply_text(
+                "Ördek çıkartması gönderilemedi."
+            )
 
         await query.message.reply_text(
             "Your Card Delete\n\n"
