@@ -17,6 +17,8 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
+# HTTP client URLs can contain the Telegram bot token; keep them out of logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # =====================================================
 # AYARLAR
