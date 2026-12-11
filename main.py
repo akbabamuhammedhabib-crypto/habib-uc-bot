@@ -1523,20 +1523,20 @@ async def callback_handler(update, context):
         demo_profit = round(demo_total * 0.10, 2)
 
         payment_text = (
-            "💳 DEMO ÖDEME EKRANI\\n\\n"
-            "⚠️ BU EKRAN SADECE TASARIM DEMOSUDUR. GERÇEK ÖDEME ALINMAZ.\\n"
-            "Kart bilgisi girişi kapalıdır; hiçbir kart verisi istenmez veya kaydedilmez.\\n\\n"
+            "💳 KART ÖDEME EKRANI — DEMO\\n\\n"
+            "⚠️ BU SADECE TASARIM DEMOSUDUR. GERÇEK ÖDEME ALINMAZ.\\n"
+            "Gerçek kart bilgisi yazma. Aşağıdaki alanlar örnek amaçlıdır ve veri kabul etmez.\\n\\n"
             "━━━━━━━━━━━━━━━━━━\\n"
-            "💳 ÖRNEK KART ALANI (PASİF)\\n"
-            "Kart numarası: •••• •••• •••• ••••\\n"
-            "Son kullanma: AA/YY\\n"
-            "CVV: •••\\n"
+            "👤 Kart sahibi: AD SOYAD\\n"
+            "💳 Kart numarası: 0000 0000 0000 0000\\n"
+            "📅 Son kullanma tarihi: AA/YY\\n"
+            "🔒 CVV / CVC: 000\\n"
             "━━━━━━━━━━━━━━━━━━\\n\\n"
             f"Sipariş toplamı: ${demo_total:.2f}\\n"
             f"UC bütçesi (%90): ${uc_budget:.2f}\\n"
             f"Brüt kâr (%10): ${demo_profit:.2f}\\n\\n"
-            "Midasbuy yalnızca resmi sitesini açan bağlantı olarak eklenmiştir. "
-            "Bu bot Midasbuy'a sipariş veya ödeme bilgisi göndermez."
+            "Bu ekranda kart bilgisi girilemez, toplanmaz veya saklanmaz. "
+            "Midasbuy bağlantısı yalnızca resmi siteyi açar; otomatik ödeme/UC yükleme yapılmaz."
         )
         await query.edit_message_text(
             payment_text,
@@ -1546,7 +1546,7 @@ async def callback_handler(update, context):
                     url="https://www.midasbuy.com/"
                 )],
                 [InlineKeyboardButton(
-                    "✅ Demo işlemini tamamla", callback_data="finish_demo"
+                    "💳 Demo olarak öde", callback_data="finish_demo"
                 )],
                 [InlineKeyboardButton(
                     tr(context, "cancel"), callback_data="cancel"
