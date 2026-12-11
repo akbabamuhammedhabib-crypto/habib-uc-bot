@@ -1548,7 +1548,7 @@ async def callback_handler(update, context):
             f"UC bütçesi (%90): ${uc_budget:.2f}\n"
             f"Brüt kâr (%10): ${demo_profit:.2f}\n\n"
             "Bu ekranda kart bilgisi girilemez, toplanmaz veya saklanmaz. "
-            "Midasbuy bağlantısı yalnızca resmi siteyi açar; otomatik ödeme/UC yükleme yapılmaz."
+            "HABIB UC Mini App bağlantısı demo sayfasını açar; gerçek ödeme veya UC yükleme yapılmaz."
         )
         await query.edit_message_text(
             payment_text,
@@ -1556,10 +1556,6 @@ async def callback_handler(update, context):
                 [InlineKeyboardButton(
                     tr(context, "finish"),
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={context.user_data.get('lang', 'en')}"
-                )],
-                [InlineKeyboardButton(
-                    "🌐 Midasbuy resmi sitesini aç",
-                    url="https://www.midasbuy.com/"
                 )],
                 [InlineKeyboardButton(
                     tr(context, "cancel"), callback_data="cancel"
