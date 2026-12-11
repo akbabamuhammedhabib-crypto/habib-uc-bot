@@ -1186,6 +1186,9 @@ async def start(update, context):
             "Kart bilgileriniz alınmadı veya kaydedilmedi.\n"
             "Gerçek ödeme alınmadı ve UC yüklemesi yapılmadı."
         )
+        await update.effective_message.reply_sticker(
+            "CAACAgIAAxkBAAFZDsxrGpcejaF0h-q3doI9unRSTR7siQACSQIAAladvQoqlwydCFMhDj0E"
+        )
         return
 
     context.user_data.clear()
