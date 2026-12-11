@@ -1554,6 +1554,10 @@ async def callback_handler(update, context):
             payment_text,
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton(
+                    "🌐 HABIB UC Mini App sayfasını aç",
+                    url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html"
+                )],
+                [InlineKeyboardButton(
                     "🌐 Midasbuy resmi sitesini aç",
                     url="https://www.midasbuy.com/"
                 )],
