@@ -50,7 +50,7 @@ except ValueError as exc:
     raise RuntimeError("Database backup settings must be valid integers.") from exc
 
 PACKAGES = {
-    "50": "50 UC",
+    "1": "1 UC",
     "30": "30 UC",
     "60": "60 UC",
     "325": "325 UC",
@@ -61,7 +61,7 @@ PACKAGES = {
 }
 
 DEFAULT_PRICES = {
-    "50": 0.00,
+    "1": 0.00,
     "30": 0.49,
     "60": 0.99,
     "325": 4.99,
