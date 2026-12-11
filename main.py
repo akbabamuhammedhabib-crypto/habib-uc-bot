@@ -1598,7 +1598,8 @@ async def callback_handler(update, context):
         else:
             await query.edit_message_text(
                 tr(context, "demo_done", order_id=order_id)
-                + f"\nDemo toplamı: ${final_price:.2f}"
+                + f"\nDemo toplamı: ${final_price:.2f}",
+                reply_markup=mini_app_keyboard,
             )
         for code, percent, milestone in rewards:
             try:
