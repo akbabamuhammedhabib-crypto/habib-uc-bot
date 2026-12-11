@@ -685,6 +685,67 @@ async def show_admin_orders(query, period="all"):
     )
 
 
+async def show_admin_stats(query, period="all"):
+    periods = {
+        "today": ("date(created_at)=date('now')", "BUGÜN"),
+        "7d": ("datetime(created_at)>=datetime('now','-7 days')", "SON 7 GÜN"),
+        "30d": ("datetime(created_at)>=datetime('now','-30 days')", "SON 30 GÜN"),
+        "all": ("1=1", "TÜM ZAMANLAR"),
+    }
+    where, label = periods.get(period, periods["all"])
+    with db() as con:
+        orders, uc, demo_total, original_total = con.execute(f"""
+            SELECT COUNT(*), COALESCE(SUM(uc_amount), 0),
+                   COALESCE(SUM(price), 0),
+                   COALESCE(SUM(NULLIF(original_price, 0)), 0)
+            FROM orders WHERE {where}
+        """).fetchone()
+        customers = con.execute(
+            f"SELECT COUNT(DISTINCT telegram_id) FROM orders WHERE {where}"
+        ).fetchone()[0]
+        discounts = max(0.0, float(original_total or 0) - float(demo_total or 0))
+        popular = con.execute(f"""
+            SELECT package, COUNT(*) AS amount
+            FROM orders WHERE {where}
+            GROUP BY package ORDER BY amount DESC, CAST(package AS INTEGER) DESC
+            LIMIT 1
+        """).fetchone()
+        coupon_uses = con.execute(f"""
+            SELECT COUNT(*) FROM orders
+            WHERE {where} AND coupon_code IS NOT NULL AND coupon_code!=''
+        """).fetchone()[0]
+        tickets = con.execute(
+            "SELECT COUNT(*) FROM support WHERE status='open'"
+        ).fetchone()[0]
+        all_customers = con.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+
+    popular_text = f"{popular[0]} UC ({popular[1]} sipariş)" if popular else "Henüz yok"
+    keyboard = InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("Bugün", callback_data="admin:stats:today"),
+            InlineKeyboardButton("7 gün", callback_data="admin:stats:7d"),
+            InlineKeyboardButton("30 gün", callback_data="admin:stats:30d"),
+            InlineKeyboardButton("Tümü", callback_data="admin:stats:all"),
+        ],
+        [InlineKeyboardButton("🔄 Yenile", callback_data=f"admin:stats:{period}")],
+        [InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")],
+    ])
+    await query.edit_message_text(
+        f"📊 İSTATİSTİKLER — {label}\\n\\n"
+        f"📦 Demo sipariş sayısı: {orders}\\n"
+        f"👥 Sipariş veren müşteri: {customers}\\n"
+        f"👤 Toplam kayıtlı kullanıcı: {all_customers}\\n"
+        f"🪙 Demo UC toplamı: {int(uc or 0):,}\\n"
+        f"🏆 En popüler paket: {popular_text}\\n"
+        f"🎟 Kullanılan kupon: {coupon_uses}\\n"
+        f"💸 Uygulanan demo indirim: ${discounts:.2f}\\n"
+        f"💵 İndirim sonrası demo toplam: ${float(demo_total or 0):.2f}\\n"
+        f"💬 Açık destek talebi: {tickets}\\n\\n"
+        "⚠️ Bunlar yalnızca demo kayıtlarıdır; gerçek satış, tahsilat veya gelir değildir.",
+        reply_markup=keyboard,
+    )
+
+
 async def show_admin_customer(query, context, customer_id):
     with db() as con:
         user = con.execute("""
@@ -898,29 +959,7 @@ async def show_admin_section(query, context, section):
         return
 
     if section == "stats":
-        with db() as con:
-            orders = con.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
-            customers = con.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-            uc = con.execute(
-                "SELECT COALESCE(SUM(uc_amount), 0) FROM orders"
-            ).fetchone()[0]
-            total = con.execute(
-                "SELECT COALESCE(SUM(price), 0) FROM orders"
-            ).fetchone()[0]
-            tickets = con.execute(
-                "SELECT COUNT(*) FROM support WHERE status='open'"
-            ).fetchone()[0]
-
-        await query.edit_message_text(
-            "📊 İSTATİSTİKLER\n\n"
-            f"📦 Demo sipariş sayısı: {orders}\n"
-            f"👥 Müşteri sayısı: {customers}\n"
-            f"🪙 Demo UC toplamı: {uc:,}\n"
-            f"💵 Demo sipariş toplam değeri: ${total:.2f}\n"
-            f"💬 Açık destek talebi: {tickets}\n\n"
-            "Not: Bunlar demo kayıtlarıdır; gerçek satış veya ciro değildir.",
-            reply_markup=admin_back(),
-        )
+        await show_admin_stats(query, "all")
         return
 
     if section == "support":
@@ -1030,6 +1069,13 @@ async def callback_handler(update, context):
             if period not in ("today", "7d", "30d", "all"):
                 period = "all"
             await show_admin_orders(query, period)
+            return
+
+        if data.startswith("admin:stats:"):
+            period = data.rsplit(":", 1)[1]
+            if period not in ("today", "7d", "30d", "all"):
+                period = "all"
+            await show_admin_stats(query, period)
             return
 
         if data.startswith("admin:customer:"):
