@@ -1152,8 +1152,8 @@ async def start(update, context):
         context.user_data["lang"] = "tr"
         register_user(update.effective_user)
         await update.effective_message.reply_text(
-            "✅ DEMO İŞLEMİ TAMAMLANDI!\\n\\n"
-            "Kart bilgileriniz alınmadı veya kaydedilmedi.\\n"
+            "✅ DEMO İŞLEMİ TAMAMLANDI!\n\n"
+            "Kart bilgileriniz alınmadı veya kaydedilmedi.\n"
             "Gerçek ödeme alınmadı ve UC yüklemesi yapılmadı."
         )
         return
@@ -1555,8 +1555,8 @@ async def callback_handler(update, context):
         }
         total_label = total_labels.get(lang, total_labels["en"])
         payment_text = (
-            tr(context, "payment") + "\\n\\n"
-            + total_label + ": $" + format(total, ".2f") + "\\n\\n"
+            tr(context, "payment") + "\n\n"
+            + total_label + ": $" + format(total, ".2f") + "\n\n"
             + local_payment_notice(context)
         )
         await query.edit_message_text(
