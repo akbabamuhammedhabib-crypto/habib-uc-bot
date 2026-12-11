@@ -87,7 +87,7 @@ TEXTS = {
         "invalid_id": "Please send a Player ID containing 5-20 digits.",
         "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: ${price}\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
         "payment": "💳 DEMO PAYMENT SCREEN\n\nNo real payments are accepted. Do not send card numbers, CVV codes or banking passwords.",
-        "finish": "Click to pay",
+        "finish": "Complete payment",
         "cancel": "Cancel",
         "cancelled": "Operation cancelled. Use /start to begin again.",
         "demo_done": "Demo completed. No real payment or UC delivery took place. Demo order #{order_id} was recorded.",
@@ -119,7 +119,7 @@ TEXTS = {
         "invalid_id": "Lütfen 5-20 rakamdan oluşan bir PUBG ID gönder.",
         "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: ${price}\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
         "payment": "💳 DEMO ÖDEME EKRANI\n\nGerçek ödeme alınmaz. Kart numarası, CVV, banka şifresi veya doğrulama kodu gönderme.",
-        "finish": "Ödeme için tıklayın",
+        "finish": "Ödemeyi tamamla",
         "cancel": "İptal",
         "cancelled": "İşlem iptal edildi. Yeniden başlamak için /start yaz.",
         "demo_done": "Demo tamamlandı. Gerçek ödeme veya UC teslimatı yapılmadı. Demo siparişi #{order_id} kaydedildi.",
@@ -151,7 +151,7 @@ TEXTS = {
         "invalid_id": "يرجى إرسال معرف مكوّن من 5 إلى 20 رقماً.",
         "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: ${price}\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
         "payment": "💳 شاشة دفع تجريبية\n\nلا نقبل مدفوعات حقيقية. لا ترسل بيانات البطاقة أو CVV أو كلمة مرور البنك.",
-        "finish": "اضغط للدفع",
+        "finish": "إكمال الدفع التجريبي",
         "cancel": "إلغاء",
         "cancelled": "تم إلغاء العملية. أرسل /start للبدء من جديد.",
         "demo_done": "اكتملت العملية التجريبية. لم يحدث دفع أو تسليم UC حقيقي. تم تسجيل الطلب التجريبي رقم #{order_id}.",
@@ -183,7 +183,7 @@ TEXTS = {
         "invalid_id": "Ji kerema xwe nasnameyek bi 5 heta 20 hejmaran bişîne.",
         "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: ${price}\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
         "payment": "💳 EKRANA DEMO\n\nPereyên rastîn nayên wergirtin. Agahiyên kartê an şîfreyên bankê nenêre.",
-        "finish": "Ji bo dravdanê bikirtînin",
+        "finish": "Dravdana demo temam bike",
         "cancel": "Betal bike",
         "cancelled": "Kar hat betal kirin. Ji bo destpêkirina nû /start binivîse.",
         "demo_done": "Demo qediya. Dayîn an radestkirina UC ya rastîn pêk nehat. Siparîşa demo #{order_id} hate tomar kirin.",
@@ -1554,15 +1554,12 @@ async def callback_handler(update, context):
             payment_text,
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton(
-                    "🌐 HABIB UC Mini App sayfasını aç",
+                    tr(context, "finish"),
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={context.user_data.get('lang', 'en')}"
                 )],
                 [InlineKeyboardButton(
                     "🌐 Midasbuy resmi sitesini aç",
                     url="https://www.midasbuy.com/"
-                )],
-                [InlineKeyboardButton(
-                    tr(context, "finish"), callback_data="finish_demo"
                 )],
                 [InlineKeyboardButton(
                     tr(context, "cancel"), callback_data="cancel"
