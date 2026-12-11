@@ -1524,39 +1524,47 @@ async def callback_handler(update, context):
 
     if data == "terms_continue":
         if not context.user_data.get("terms_accepted"):
-            await quer        labels = {
-            "en": ("Order total", "UC budget (90%)", "Gross margin (10%)"),
-            "tr": ("Sipariş toplamı", "UC bütçesi (%90)", "Brüt kâr (%10)"),
-            "ar": ("إجمالي الطلب", "ميزانية UC (90%)", "الهامش الإجمالي (10%)"),
-            "ku": ("Tevahî", "Budceya UC (90%)", "Qezenca giştî (10%)"),
+            await query.answer("Devam etmek için önce koşulları kabul et.", show_alert=True)
+            return
+
+        package = context.user_data.get("package")
+        if package not in PACKAGES:
+            await query.edit_message_text(tr(context, "start_again"))
+            return
+
+        context.user_data["stage"] = "player_id"
+        await query.edit_message_text(tr(context, "player_id"))
+        return
+
+    if data == "payment":
+        package = context.user_data.get("package")
+        player_id = context.user_data.get("player_id")
+        if package not in PACKAGES or not player_id:
+            await query.edit_message_text(tr(context, "start_again"))
+            return
+
+        coupon = context.user_data.get("coupon")
+        discount = int(coupon["percent"]) if coupon and package != "50" else 0
+        total = round(get_price(package) * (100 - discount) / 100, 2)
+        lang = context.user_data.get("lang", "en")
+        total_labels = {
+            "en": "Order total",
+            "tr": "Sipariş toplamı",
+            "ar": "إجمالي الطلب",
+            "ku": "Tevahî",
         }
-        total_label, budget_label, profit_label = labels.get(context.user_data.get("lang", "en"), labels["en"])
+        total_label = total_labels.get(lang, total_labels["en"])
         payment_text = (
-            tr(context, "payment") + "\n\n"
-            + total_label + ": $" + format(demo_total, ".2f") + "\n"
-            + budget_label + ": $" + format(uc_budget, ".2f") + "\n"
-            + profit_label + ": $" + format(demo_profit, ".2f") + "\n\n"
+            tr(context, "payment") + "\\n\\n"
+            + total_label + ": $" + format(total, ".2f") + "\\n\\n"
             + local_payment_notice(context)
-        )TASARIM DEMOSUDUR. GERÇEK ÖDEME ALINMAZ.\n"
-            "Gerçek kart bilgisi yazma. Aşağıdaki alanlar örnek amaçlıdır ve veri kabul etmez.\n\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "👤 Kart sahibi: AD SOYAD\n"
-            "💳 Kart numarası: 0000 0000 0000 0000\n"
-            "📅 Son kullanma tarihi: AA/YY\n"
-            "🔒 CVV / CVC: 000\n"
-            "━━━━━━━━━━━━━━━━━━\n\n"
-            f"Sipariş toplamı: ${demo_total:.2f}\n"
-            f"UC bütçesi (%90): ${uc_budget:.2f}\n"
-            f"Brüt kâr (%10): ${demo_profit:.2f}\n\n"
-            "Bu ekranda kart bilgisi girilemez, toplanmaz veya saklanmaz. "
-            "HABIB UC Mini App bağlantısı demo sayfasını açar; gerçek ödeme veya UC yükleme yapılmaz."
         )
         await query.edit_message_text(
             payment_text,
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton(
                     tr(context, "finish"),
-                    url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={context.user_data.get('lang', 'en')}"
+                    url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={lang}"
                 )],
                 [InlineKeyboardButton(
                     tr(context, "cancel"), callback_data="cancel"
