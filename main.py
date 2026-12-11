@@ -643,6 +643,97 @@ async def admin_panel(update, context):
     )
 
 
+async def show_admin_orders(query, period="all"):
+    filters = {
+        "today": ("date(created_at)=date('now')", "BUGÜN"),
+        "7d": ("datetime(created_at)>=datetime('now','-7 days')", "SON 7 GÜN"),
+        "30d": ("datetime(created_at)>=datetime('now','-30 days')", "SON 30 GÜN"),
+        "all": ("1=1", "TÜM ZAMANLAR"),
+    }
+    where, label = filters.get(period, filters["all"])
+    with db() as con:
+        rows = con.execute(f"""
+            SELECT id, full_name, username, telegram_id, player_id,
+                   package, price, status, created_at
+            FROM orders WHERE {where}
+            ORDER BY id DESC LIMIT 12
+        """).fetchall()
+        total = con.execute(
+            f"SELECT COUNT(*) FROM orders WHERE {where}"
+        ).fetchone()[0]
+
+    lines = [
+        f"#{r[0]} | {r[5]} UC | ${r[6]:.2f}\n"
+        f"👤 {r[1]} (@{r[2] or 'yok'})\n"
+        f"🆔 Telegram: {r[3]} | PUBG: {r[4]}\n"
+        f"Durum: {r[7]}\nTarih: {r[8][:16].replace('T', ' ')}"
+        for r in rows
+    ]
+    body = "\n\n".join(lines) if lines else "Bu tarih aralığında sipariş yok."
+    keyboard = InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("Bugün", callback_data="admin:orders:today"),
+            InlineKeyboardButton("7 gün", callback_data="admin:orders:7d"),
+            InlineKeyboardButton("30 gün", callback_data="admin:orders:30d"),
+            InlineKeyboardButton("Tümü", callback_data="admin:orders:all"),
+        ],
+        [InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")],
+    ])
+    await query.edit_message_text(
+        f"📦 SİPARİŞLER — {label}\nToplam kayıt: {total}\n\n{body}",
+        reply_markup=keyboard,
+    )
+
+
+async def show_admin_customer(query, context, customer_id):
+    with db() as con:
+        user = con.execute("""
+            SELECT telegram_id, full_name, username, first_seen
+            FROM users WHERE telegram_id=?
+        """, (customer_id,)).fetchone()
+        stats = con.execute("""
+            SELECT COUNT(*), COALESCE(SUM(price), 0),
+                   COALESCE(SUM(uc_amount), 0), MAX(created_at)
+            FROM orders WHERE telegram_id=?
+        """, (customer_id,)).fetchone()
+        coupons = con.execute("""
+            SELECT code, percent, milestone, active, used_by, created_at
+            FROM coupons WHERE user_id=? ORDER BY created_at DESC
+        """, (customer_id,)).fetchall()
+
+    if not user:
+        await query.edit_message_text(
+            "Bu müşteri kaydı bulunamadı.", reply_markup=admin_back()
+        )
+        return
+
+    coupon_lines = []
+    for row in coupons[:15]:
+        status = "Kullanıldı" if row[4] is not None else (
+            "Aktif" if row[3] else "Pasif"
+        )
+        target = f" — {row[2]} alışveriş ödülü" if row[2] else ""
+        coupon_lines.append(f"🎟 {row[0]} — %{row[1]} — {status}{target}")
+    coupon_text = "\n".join(coupon_lines) if coupon_lines else "Henüz kazanılmış kupon yok."
+
+    await query.edit_message_text(
+        "👤 MÜŞTERİ DETAYI\n\n"
+        f"Ad: {user[1]}\nKullanıcı adı: @{user[2] or 'yok'}\n"
+        f"Telegram ID: {user[0]}\nKayıt: {user[3][:10] if user[3] else 'Bilinmiyor'}\n\n"
+        f"📦 Toplam demo sipariş: {stats[0]}\n"
+        f"🪙 Demo UC toplamı: {stats[2]:,}\n"
+        f"💵 Demo sipariş değeri: ${stats[1]:.2f}\n"
+        f"Son sipariş: {stats[3][:16].replace('T', ' ') if stats[3] else 'Yok'}\n\n"
+        "🎟 KAZANILAN KUPONLAR\n" + coupon_text
+        + "\n\nNot: Sipariş tutarları demo değeridir; gerçek gelir değildir.",
+        reply_markup=InlineKeyboardMarkup([
+            [InlineKeyboardButton("✉️ Bu müşteriye mesaj gönder", callback_data=f"admin:message:{customer_id}")],
+            [InlineKeyboardButton("⬅️ Müşteri listesi", callback_data="admin:customers")],
+            [InlineKeyboardButton("⬅️ Yönetici paneli", callback_data="admin:home")],
+        ]),
+    )
+
+
 async def show_admin_section(query, context, section):
     if section == "home":
         await query.edit_message_text(
@@ -652,30 +743,7 @@ async def show_admin_section(query, context, section):
         return
 
     if section == "orders":
-        with db() as con:
-            rows = con.execute("""
-                SELECT id, full_name, username, telegram_id, player_id,
-                       package, price, status, created_at
-                FROM orders ORDER BY id DESC LIMIT 15
-            """).fetchall()
-
-        if not rows:
-            body = "Henüz sipariş kaydı yok."
-        else:
-            lines = []
-            for r in rows:
-                lines.append(
-                    f"#{r[0]} | {r[5]} UC | ${r[6]:.2f}\n"
-                    f"👤 {r[1]} (@{r[2] or 'yok'})\n"
-                    f"🆔 Telegram: {r[3]} | PUBG: {r[4]}\n"
-                    f"Durum: {r[7]}\n"
-                )
-            body = "\n".join(lines)
-
-        await query.edit_message_text(
-            "📦 SON SİPARİŞLER\n\n" + body,
-            reply_markup=admin_back(),
-        )
+        await show_admin_orders(query, "all")
         return
 
     if section == "customers":
@@ -689,31 +757,32 @@ async def show_admin_section(query, context, section):
                 ORDER BY u.first_seen DESC LIMIT 20
             """).fetchall()
 
-            top = con.execute("""
-                SELECT u.full_name, u.username, COALESCE(SUM(o.price), 0)
-                FROM users u JOIN orders o ON u.telegram_id=o.telegram_id
-                GROUP BY u.telegram_id
-                ORDER BY SUM(o.price) DESC LIMIT 5
-            """).fetchall()
+        if not rows:
+            await query.edit_message_text(
+                "Henüz müşteri yok.", reply_markup=admin_back()
+            )
+            return
 
         lines = [
-            f"🆔 {r[0]} | {r[1]} (@{r[2] or 'yok'})\n"
-            f"Sipariş: {r[3]} | Demo toplamı: ${r[4]:.2f}"
+            f"👤 {r[1]} (@{r[2] or 'yok'})\n"
+            f"🆔 {r[0]} | Sipariş: {r[3]} | Demo toplamı: ${r[4]:.2f}"
             for r in rows
         ]
-        top_lines = [
-            f"{i}. {r[0]} (@{r[1] or 'yok'}) — ${r[2]:.2f}"
-            for i, r in enumerate(top, 1)
+        buttons = [
+            [InlineKeyboardButton(
+                f"👤 {r[1][:22]} — {r[3]} sipariş",
+                callback_data=f"admin:customer:{r[0]}",
+            )]
+            for r in rows
         ]
-
-        body = "\n\n".join(lines) if lines else "Henüz müşteri yok."
-        top_body = "\n".join(top_lines) if top_lines else "Henüz veri yok."
-
+        buttons.append([InlineKeyboardButton(
+            "⬅️ Yönetici paneline dön", callback_data="admin:home"
+        )])
         await query.edit_message_text(
-            "👥 MÜŞTERİLER\n\n" + body +
-            "\n\n🏆 EN ÇOK HARCAYAN İLK 5\n" + top_body +
-            "\n\nNot: Tutarlar demo siparişlerinin görüntülenen değeridir; gerçek gelir değildir.",
-            reply_markup=admin_back(),
+            "👥 MÜŞTERİLER — Son 20 kayıt\n\n"
+            + "\n\n".join(lines)
+            + "\n\nDetay ve mesaj ekranı için müşterinin butonuna bas.",
+            reply_markup=InlineKeyboardMarkup(buttons),
         )
         return
 
@@ -931,6 +1000,46 @@ async def callback_handler(update, context):
 
         if data == "admin:home":
             await show_admin_section(query, context, "home")
+            return
+
+        if data.startswith("admin:orders:"):
+            period = data.rsplit(":", 1)[1]
+            if period not in ("today", "7d", "30d", "all"):
+                period = "all"
+            await show_admin_orders(query, period)
+            return
+
+        if data.startswith("admin:customer:"):
+            try:
+                customer_id = int(data.rsplit(":", 1)[1])
+            except ValueError:
+                await query.answer("Geçersiz müşteri.", show_alert=True)
+                return
+            await show_admin_customer(query, context, customer_id)
+            return
+
+        if data.startswith("admin:message:"):
+            try:
+                customer_id = int(data.rsplit(":", 1)[1])
+            except ValueError:
+                await query.answer("Geçersiz müşteri.", show_alert=True)
+                return
+            with db() as con:
+                exists = con.execute(
+                    "SELECT 1 FROM users WHERE telegram_id=?", (customer_id,)
+                ).fetchone()
+            if not exists:
+                await query.edit_message_text(
+                    "Müşteri bulunamadı.", reply_markup=admin_back()
+                )
+                return
+            context.user_data["admin_stage"] = "customer_message"
+            context.user_data["customer_message_target"] = customer_id
+            await query.edit_message_text(
+                f"✉️ {customer_id} numaralı müşteriye göndereceğin mesajı yaz.\n"
+                "En fazla 2000 karakter. İptal için /cancel yaz.",
+                reply_markup=admin_back(),
+            )
             return
 
         if data.startswith("admin:ticket:"):
@@ -1317,6 +1426,30 @@ async def text_handler(update, context):
                 f"📢 Duyuru tamamlandı.\nGönderilen: {sent}\n"
                 f"Gönderilemeyen: {failed}"
             )
+            return
+
+        if admin_stage == "customer_message":
+            target_id = context.user_data.get("customer_message_target")
+            if not text or len(text) > 2000:
+                await message.reply_text(
+                    "Mesaj boş olamaz ve en fazla 2000 karakter olabilir."
+                )
+                return
+            try:
+                await context.bot.send_message(
+                    chat_id=target_id,
+                    text="💬 HABIB UC YÖNETİCİ MESAJI\\n\\n" + text,
+                )
+                await message.reply_text(
+                    f"✅ Mesaj müşteriye gönderildi. Telegram ID: {target_id}"
+                )
+            except Exception:
+                logger.exception("Direct customer message failed.")
+                await message.reply_text(
+                    "❌ Mesaj gönderilemedi. Müşteri botu başlatmamış veya botu engellemiş olabilir."
+                )
+            context.user_data.pop("admin_stage", None)
+            context.user_data.pop("customer_message_target", None)
             return
 
         if admin_stage == "reply":
