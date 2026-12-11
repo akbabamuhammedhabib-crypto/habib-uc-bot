@@ -209,6 +209,15 @@ TEXTS = {
     },
 }
 
+def local_payment_notice(context):
+    notices = {
+        "en": "This is a design demo only. Do not enter card details. Card information is not collected or stored. No real payment or UC delivery takes place.",
+        "tr": "Bu yalnızca tasarım demosudur. Kart bilgisi girme. Kart bilgisi alınmaz veya saklanmaz. Gerçek ödeme ya da UC teslimatı yapılmaz.",
+        "ar": "هذا عرض تصميم فقط. لا تدخل بيانات البطاقة. لا يتم جمع بيانات البطاقة أو تخزينها. لا توجد مدفوعات حقيقية أو تسليم UC.",
+        "ku": "Ev tenê demo ya sêwirandinê ye. Agahiyên kartê nenivîse. Agahiyên kartê nayên wergirtin an tomarkirin. Dayîna rastîn an radestkirina UC tune ye.",
+    }
+    return notices.get(context.user_data.get("lang", "en"), notices["en"])
+
 
 def tr(context, key, **kwargs):
     lang = context.user_data.get("lang", "en")
@@ -632,7 +641,7 @@ def main_keyboard(context):
             ),
         ],
         [
-            InlineKeyboardButton("🎟 Kuponlarım / İlerlemem", callback_data="coupon:progress")
+            InlineKeyboardButton({"en":"🎟 My coupons / Progress","tr":"🎟 Kuponlarım / İlerlemem","ar":"🎟 قسائمي / التقدم","ku":"🎟 Kuponên min / Pêşketin"}.get(context.user_data.get("lang","en"),"🎟 My coupons / Progress"), callback_data="coupon:progress")
         ],
         [
             InlineKeyboardButton(
@@ -724,9 +733,9 @@ def order_summary_text(context):
 def order_summary_keyboard(context):
     rows = []
     if context.user_data.get("package") != "50":
-        rows.append([InlineKeyboardButton("🎟 Kupon kodu gir", callback_data="coupon:enter")])
+        rows.append([InlineKeyboardButton({"en":"🎟 Enter coupon code","tr":"🎟 Kupon kodu gir","ar":"🎟 أدخل رمز القسيمة","ku":"🎟 Koda kuponê binivîse"}.get(context.user_data.get("lang","en"),"🎟 Enter coupon code"), callback_data="coupon:enter")])
     if context.user_data.get("coupon"):
-        rows.append([InlineKeyboardButton("❌ Kuponu kaldır", callback_data="coupon:remove")])
+        rows.append([InlineKeyboardButton({"en":"❌ Remove coupon","tr":"❌ Kuponu kaldır","ar":"❌ إزالة القسيمة","ku":"❌ Kuponê rake"}.get(context.user_data.get("lang","en"),"❌ Remove coupon"), callback_data="coupon:remove")])
     rows.append([InlineKeyboardButton(tr(context, "payment"), callback_data="payment")])
     rows.append([InlineKeyboardButton(tr(context, "cancel"), callback_data="cancel")])
     return InlineKeyboardMarkup(rows)
@@ -1515,28 +1524,20 @@ async def callback_handler(update, context):
 
     if data == "terms_continue":
         if not context.user_data.get("terms_accepted"):
-            await query.answer(tr(context, "terms_required"), show_alert=True)
-            return
-        context.user_data["stage"] = "player_id"
-        await query.edit_message_text(tr(context, "player_id"))
-        return
-
-    if data == "payment":
-        package = context.user_data.get("package")
-        coupon = context.user_data.get("coupon")
-        if package not in PACKAGES:
-            await query.edit_message_text(tr(context, "start_again"))
-            return
-
-        base_price = get_price(package)
-        discount = coupon["percent"] if coupon and package != "50" else 0
-        demo_total = round(base_price * (100 - discount) / 100, 2)
-        uc_budget = round(demo_total * 0.90, 2)
-        demo_profit = round(demo_total * 0.10, 2)
-
+            await quer        labels = {
+            "en": ("Order total", "UC budget (90%)", "Gross margin (10%)"),
+            "tr": ("Sipariş toplamı", "UC bütçesi (%90)", "Brüt kâr (%10)"),
+            "ar": ("إجمالي الطلب", "ميزانية UC (90%)", "الهامش الإجمالي (10%)"),
+            "ku": ("Tevahî", "Budceya UC (90%)", "Qezenca giştî (10%)"),
+        }
+        total_label, budget_label, profit_label = labels.get(context.user_data.get("lang", "en"), labels["en"])
         payment_text = (
-            "💳 KART ÖDEME EKRANI — DEMO\n\n"
-            "⚠️ BU SADECE TASARIM DEMOSUDUR. GERÇEK ÖDEME ALINMAZ.\n"
+            tr(context, "payment") + "\n\n"
+            + total_label + ": $" + format(demo_total, ".2f") + "\n"
+            + budget_label + ": $" + format(uc_budget, ".2f") + "\n"
+            + profit_label + ": $" + format(demo_profit, ".2f") + "\n\n"
+            + local_payment_notice(context)
+        )TASARIM DEMOSUDUR. GERÇEK ÖDEME ALINMAZ.\n"
             "Gerçek kart bilgisi yazma. Aşağıdaki alanlar örnek amaçlıdır ve veri kabul etmez.\n\n"
             "━━━━━━━━━━━━━━━━━━\n"
             "👤 Kart sahibi: AD SOYAD\n"
@@ -1593,7 +1594,7 @@ async def callback_handler(update, context):
         await query.message.reply_text(tr(context, "card_notice"))
         mini_app_keyboard = InlineKeyboardMarkup([[
             InlineKeyboardButton(
-                "🛒 HABIB UC Mini App bağlantısını aç",
+                {"en": "🛒 Open HABIB UC Mini App", "tr": "🛒 HABIB UC Mini App aç", "ar": "🛒 افتح تطبيق HABIB UC", "ku": "🛒 Mini App ya HABIB UC veke"}.get(context.user_data.get("lang", "en"), "🛒 Open HABIB UC Mini App"),
                 url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={context.user_data.get('lang', 'en')}",
             )
         ]])
