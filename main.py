@@ -1,4 +1,5 @@
 
+import asyncio
 import logging
 import os
 import secrets
@@ -23,11 +24,30 @@ logger = logging.getLogger(__name__)
 
 ADMIN_IDS = {
     int(x.strip())
-    for x in os.getenv("ADMIN_IDS", "8584344458").split(",")
+    for x in os.getenv("ADMIN_IDS", "").split(",")
     if x.strip().isdigit()
 }
 
-DATABASE_PATH = os.getenv("DATABASE_PATH", "habib_uc.sqlite3")
+DATABASE_PATH = os.path.abspath(
+    os.path.expanduser(os.getenv("DATABASE_PATH", "habib_uc.sqlite3"))
+)
+DATABASE_BACKUP_DIR = os.path.abspath(
+    os.path.expanduser(
+        os.getenv(
+            "DATABASE_BACKUP_DIR",
+            os.path.join(os.path.dirname(DATABASE_PATH), "backups"),
+        )
+    )
+)
+try:
+    DATABASE_BACKUP_INTERVAL_SECONDS = max(
+        3600, int(os.getenv("DATABASE_BACKUP_INTERVAL_HOURS", "24")) * 3600
+    )
+    DATABASE_BACKUP_RETENTION = min(
+        30, max(1, int(os.getenv("DATABASE_BACKUP_RETENTION", "7")))
+    )
+except ValueError as exc:
+    raise RuntimeError("Database backup settings must be valid integers.") from exc
 
 PACKAGES = {
     "50": "50 UC",
@@ -203,11 +223,20 @@ def tr(context, key, **kwargs):
 # =====================================================
 
 def db():
-    return sqlite3.connect(DATABASE_PATH, timeout=20)
+    parent = os.path.dirname(DATABASE_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    con = sqlite3.connect(DATABASE_PATH, timeout=20)
+    con.execute("PRAGMA busy_timeout=20000")
+    con.execute("PRAGMA foreign_keys=ON")
+    return con
 
 
 def init_db():
     with db() as con:
+        # WAL improves reliability when multiple bot updates access SQLite.
+        con.execute("PRAGMA journal_mode=WAL")
+        con.execute("PRAGMA synchronous=FULL")
         con.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 telegram_id INTEGER PRIMARY KEY,
@@ -296,6 +325,85 @@ def init_db():
                 "INSERT OR IGNORE INTO settings(key, value) VALUES(?, ?)",
                 (f"price_{package}", str(price)),
             )
+
+
+def backup_database():
+    """Create a consistent SQLite backup and keep only the newest backups."""
+    if not os.path.isfile(DATABASE_PATH):
+        return None
+
+    os.makedirs(DATABASE_BACKUP_DIR, exist_ok=True)
+    database_name = os.path.basename(DATABASE_PATH)
+    stem, _extension = os.path.splitext(database_name)
+    prefix = f"{stem}_backup_"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    backup_path = os.path.join(
+        DATABASE_BACKUP_DIR, f"{prefix}{stamp}.sqlite3"
+    )
+
+    source = sqlite3.connect(DATABASE_PATH, timeout=20)
+    destination = sqlite3.connect(backup_path, timeout=20)
+    try:
+        source.execute("PRAGMA busy_timeout=20000")
+        source.backup(destination)
+        check = destination.execute("PRAGMA integrity_check").fetchone()
+        if not check or check[0] != "ok":
+            raise RuntimeError("SQLite backup integrity check failed.")
+        destination.commit()
+    except Exception:
+        destination.close()
+        source.close()
+        try:
+            os.remove(backup_path)
+        except OSError:
+            pass
+        raise
+    else:
+        destination.close()
+        source.close()
+
+    backups = sorted(
+        os.path.join(DATABASE_BACKUP_DIR, name)
+        for name in os.listdir(DATABASE_BACKUP_DIR)
+        if name.startswith(prefix) and name.endswith(".sqlite3")
+    )
+    for old_backup in backups[:-DATABASE_BACKUP_RETENTION]:
+        try:
+            os.remove(old_backup)
+        except OSError:
+            logger.warning("Could not remove an expired database backup.")
+
+    logger.info("Database backup completed.")
+    return backup_path
+
+
+async def database_backup_loop():
+    while True:
+        await asyncio.sleep(DATABASE_BACKUP_INTERVAL_SECONDS)
+        try:
+            await asyncio.to_thread(backup_database)
+        except Exception:
+            logger.exception("Scheduled database backup failed.")
+
+
+async def application_post_init(application):
+    application.bot_data["database_backup_task"] = asyncio.create_task(
+        database_backup_loop()
+    )
+
+
+async def application_post_shutdown(application):
+    task = application.bot_data.get("database_backup_task")
+    if task:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+    try:
+        await asyncio.to_thread(backup_database)
+    except Exception:
+        logger.exception("Final database backup failed.")
 
 
 def get_setting(key, default=""):
@@ -1714,7 +1822,11 @@ async def text_handler(update, context):
 # =====================================================
 
 async def error_handler(update, context):
-    logger.error("Bot error:", exc_info=context.error)
+    # Avoid logging full exception payloads that may contain request details.
+    logger.error(
+        "Bot update failed (%s).",
+        type(context.error).__name__ if context.error else "UnknownError",
+    )
 
 
 # =====================================================
@@ -1722,8 +1834,6 @@ async def error_handler(update, context):
 # =====================================================
 
 def main():
-    init_db()
-
     token = os.environ.get("BOT_TOKEN", "").strip()
     render_url = os.environ.get(
         "RENDER_EXTERNAL_URL", ""
@@ -1732,18 +1842,28 @@ def main():
 
     if not token:
         raise RuntimeError("BOT_TOKEN is not configured.")
-
+    if not ADMIN_IDS:
+        raise RuntimeError("ADMIN_IDS is not configured. Set one or more Telegram numeric IDs.")
     if not render_url.startswith("https://"):
         raise RuntimeError("RENDER_EXTERNAL_URL is missing or is not HTTPS.")
+
+    # Back up the existing database before schema initialization/migrations.
+    backup_database()
+    init_db()
 
     webhook_path = "habib-telegram-webhook"
     webhook_url = f"{render_url}/{webhook_path}"
 
-    application = Application.builder().token(token).build()
+    application = (
+        Application.builder()
+        .token(token)
+        .post_init(application_post_init)
+        .post_shutdown(application_post_shutdown)
+        .build()
+    )
 
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("admin", admin_panel))
-    application.add_handler(CommandHandler("admin8584344458", admin_panel))
     application.add_handler(CommandHandler("cancel", cancel))
 
     application.add_handler(CallbackQueryHandler(callback_handler))
