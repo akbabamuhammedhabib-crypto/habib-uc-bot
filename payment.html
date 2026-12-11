@@ -34,13 +34,20 @@ button{width:100%;border:0;border-radius:12px;background:#2563eb;color:#fff;font
  <div class="field">Kart sahibi: ÖRNEK KULLANICI</div>
  <div class="field">Kart numarası: 0000 0000 0000 0000</div>
  <div class="row"><div class="field">Son kullanma: AA/YY</div><div class="field">CVV: 000</div></div>
- <button id="demo">Demo işlemini tamamla</button>
+ <button id="demo">Ödeme için tıklayın</button>
  <div class="result" id="result">✓ Demo tamamlandı. Telegram botuna dönüyorsun…</div>
  <div class="foot">GÜVENLİ DEMO • GERÇEK ÖDEME YOK</div>
 </main>
 <script>
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
+const params=new URLSearchParams(window.location.search);
+const telegramLang=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code;
+const rawLang=(params.get('lang')||telegramLang||navigator.language||'en').toLowerCase();
+const lang=rawLang.startsWith('tr')?'tr':rawLang.startsWith('ar')?'ar':rawLang.startsWith('ku')?'ku':'en';
+const buttonLabels={tr:'Ödeme için tıklayın',en:'Click to pay',ar:'اضغط للدفع',ku:'Ji bo dravdanê bikirtînin'};
+document.getElementById('demo').textContent=buttonLabels[lang];
+document.documentElement.lang=lang;
 document.getElementById('demo').addEventListener('click',()=>{
  const result=document.getElementById('result');
  result.style.display='block';
