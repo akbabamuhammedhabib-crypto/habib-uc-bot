@@ -1137,6 +1137,18 @@ async def show_admin_section(query, context, section):
 # =====================================================
 
 async def start(update, context):
+    # Mini App demo tamamlandıktan sonra /start=demo_done ile geri dönüş.
+    if context.args and context.args[0] == "demo_done":
+        context.user_data.clear()
+        context.user_data["lang"] = "tr"
+        register_user(update.effective_user)
+        await update.effective_message.reply_text(
+            "✅ DEMO İŞLEMİ TAMAMLANDI!\\n\\n"
+            "Kart bilgileriniz alınmadı veya kaydedilmedi.\\n"
+            "Gerçek ödeme alınmadı ve UC yüklemesi yapılmadı."
+        )
+        return
+
     context.user_data.clear()
     context.user_data["lang"] = "en"
     register_user(update.effective_user)
