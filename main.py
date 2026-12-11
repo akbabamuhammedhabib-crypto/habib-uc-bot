@@ -279,6 +279,14 @@ def init_db():
             )
         """)
         con.execute("""
+            CREATE TABLE IF NOT EXISTS joke_code_uses (
+                telegram_id INTEGER PRIMARY KEY,
+                username TEXT,
+                full_name TEXT,
+                used_at TEXT NOT NULL
+            )
+        """)
+        con.execute("""
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
                 value TEXT
@@ -1065,15 +1073,35 @@ async def show_admin_section(query, context, section):
         return
 
     if section == "joke_code":
+        with db() as con:
+            rows = con.execute("""
+                SELECT username, full_name, telegram_id, used_at
+                FROM joke_code_uses
+                ORDER BY used_at DESC
+                LIMIT 100
+            """).fetchall()
+            total = con.execute(
+                "SELECT COUNT(*) FROM joke_code_uses"
+            ).fetchone()[0]
+        if rows:
+            details = "\n\n".join(
+                f"{i}. @{row[0] if row[0] else 'kullanıcı adı yok'}"
+                f" — {row[1] or 'İsim yok'}"
+                f" | ID: {row[2]}"
+                f" | {row[3][:16].replace('T', ' ')}"
+                for i, row in enumerate(rows, 1)
+            )
+        else:
+            details = "Henüz bu kodu onaylayarak kullanan yok."
         await query.edit_message_text(
-            "🎭 ŞAKA KODU\n\n"
-            "Kod: /5000UCHediyesi\n"
-            "Kullanım: Kupon alanına 5000UCHediyesi yazılır (başındaki / olmadan).\n"
-            "İndirim: %100 demo indirim\n"
-            "Kullanım sınırı: Sınırsız\n"
-            "Görünürlük: Yalnızca bu yönetici bölümünde gösterilir.\n\n"
-            "⚠️ Şaka/demo amaçlıdır; gerçek 5000 UC veya para vermez.",
-            reply_markup=admin_back(),
+            "🎭 ŞAKA KODU — KULLANANLAR\n\n"
+            "Kod: 5000UCHediyesi | %100 demo indirim | Sınırsız\n"
+            f"Toplam katılımcı: {total}\n\n{details}\n\n"
+            "⚠️ Yalnızca demo kaydıdır; gerçek 5000 UC veya para verilmez.",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("🔄 Yenile", callback_data="admin:joke_code")],
+                [InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")],
+            ]),
         )
         return
 
@@ -1184,6 +1212,45 @@ async def callback_handler(update, context):
     query = update.callback_query
     await query.answer()
     data = query.data or ""
+
+    if data == "joke:confirm":
+        pending = context.user_data.pop("pending_joke_code_user", None)
+        if not pending or pending.get("telegram_id") != query.from_user.id:
+            await query.edit_message_text("Bu onay artık geçerli değil. Kodu yeniden girebilirsin.")
+            return
+        with db() as con:
+            con.execute("""
+                INSERT OR IGNORE INTO joke_code_uses(
+                    telegram_id, username, full_name, used_at
+                ) VALUES(?, ?, ?, ?)
+            """, (
+                pending["telegram_id"], pending.get("username"),
+                pending.get("full_name", ""),
+                datetime.now(timezone.utc).isoformat(),
+            ))
+        context.user_data["coupon"] = {
+            "code": "5000UCHediyesi", "percent": 100, "unlimited_demo": True
+        }
+        await query.edit_message_text(
+            "🎭 Şaka kuponu uygulandı: %100 demo indirim. Gerçek UC verilmez.\n\n"
+            + order_summary_text(context),
+            reply_markup=order_summary_keyboard(context),
+        )
+        try:
+            await query.message.reply_sticker(
+                sticker="CAACAgIAAxkBAAFZEn1rGuyPfLyf6oQJMBiaBzLHG51A_AACEj0AAhJzsUqHrGWw3GuUwz0E"
+            )
+        except Exception:
+            logger.info("Joke-code sticker could not be sent.")
+        return
+
+    if data == "joke:decline":
+        context.user_data.pop("pending_joke_code_user", None)
+        context.user_data["stage"] = "coupon"
+        await query.edit_message_text(
+            "Tamam, kullanıcı adı kaydı yapılmadı. Başka kupon kodu gönderebilir veya /cancel yazabilirsin."
+        )
+        return
 
     # Yönetici güvenlik kontrolü
     if data.startswith("admin:"):
@@ -1808,17 +1875,22 @@ async def text_handler(update, context):
             )
             context.user_data["stage"] = "coupon"
             return
-        context.user_data["coupon"] = found
         if found.get("unlimited_demo"):
+            context.user_data["pending_joke_code_user"] = {
+                "telegram_id": user.id,
+                "username": user.username,
+                "full_name": user.full_name or "",
+            }
             await message.reply_text(
-                "🎭 Xırremın Kim 5000UC yi Bedava verir? 😄\n\n"
-                "Şaka kuponu uygulandı: %100 demo indirim. Gerçek UC verilmez.\n\n"
-                + order_summary_text(context),
-                reply_markup=order_summary_keyboard(context),
-            )
-            # Bu sticker yalnızca özel şaka kuponu uygulandığında gönderilir.
-            await message.reply_sticker(
-                sticker="CAACAgIAAxkBAAFZEn1rGuyPfLyf6oQJMBiaBzLHG51A_AACEj0AAhJzsUqHrGWw3GuUwz0E"
+                "🎭 Şaka kodunu kullanmadan önce bilgilendirme:\n\n"
+                "Onaylarsan Telegram kullanıcı adın (yoksa görünen adın) ve kullanım tarihin, "
+                "yalnızca bot yöneticisinin ŞAKA KODU bölümünde listelenir. "
+                "Bu kayıt gerçek ödeme veya UC teslimatı anlamına gelmez.\n\n"
+                "Listeye eklenmeyi kabul ediyor musun?",
+                reply_markup=InlineKeyboardMarkup([[
+                    InlineKeyboardButton("✅ Kabul et ve uygula", callback_data="joke:confirm"),
+                    InlineKeyboardButton("❌ Hayır", callback_data="joke:decline"),
+                ]]),
             )
         else:
             await message.reply_text(
