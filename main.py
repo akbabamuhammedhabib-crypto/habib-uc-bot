@@ -610,14 +610,7 @@ def language_keyboard():
 
 
 def main_keyboard(context):
-    rows = [[
-        InlineKeyboardButton(
-            "🛒 UC Satın Al — Mini App",
-            web_app=WebAppInfo(
-                url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html"
-            ),
-        )
-    ]]
+    rows = []
     items = list(PACKAGES.items())
 
     for i in range(0, len(items), 2):
@@ -1549,12 +1542,6 @@ async def callback_handler(update, context):
             payment_text,
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton(
-                    "🛒 HABIB UC Mini App'i aç",
-                    web_app=WebAppInfo(
-                        url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html"
-                    ),
-                )],
-                [InlineKeyboardButton(
                     "🌐 Midasbuy resmi sitesini aç",
                     url="https://www.midasbuy.com/"
                 )],
@@ -1595,11 +1582,18 @@ async def callback_handler(update, context):
         context.user_data["lang"] = lang
 
         await query.message.reply_text(tr(context, "card_notice"))
+        mini_app_keyboard = InlineKeyboardMarkup([[
+            InlineKeyboardButton(
+                "🛒 HABIB UC Mini App bağlantısını aç",
+                url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html",
+            )
+        ]])
         if package == "50":
             await query.edit_message_text(
                 "🎭 ŞAKA DEMOSU TAMAMLANDI!\n\n"
                 "50 UC paketi $0.00 olarak denendi. 😄\n"
-                "Bu yalnızca testtir; gerçek UC gönderilmedi ve ödeme alınmadı."
+                "Bu yalnızca testtir; gerçek UC gönderilmedi ve ödeme alınmadı.",
+                reply_markup=mini_app_keyboard,
             )
         else:
             await query.edit_message_text(
