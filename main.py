@@ -851,7 +851,9 @@ async def show_admin_section(query, context, section):
         with db() as con:
             rows = con.execute("""
                 SELECT code, percent, active, user_id, used_by, milestone
-                FROM coupons ORDER BY created_at DESC LIMIT 20
+                FROM coupons
+                WHERE used_by IS NULL
+                ORDER BY created_at DESC LIMIT 20
             """).fetchall()
             total = con.execute("SELECT COUNT(*) FROM coupons").fetchone()[0]
             active_count = con.execute(
