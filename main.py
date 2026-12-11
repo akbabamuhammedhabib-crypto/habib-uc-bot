@@ -788,55 +788,78 @@ async def show_admin_section(query, context, section):
 
     if section == "coupons":
         with db() as con:
-            rows = con.execute(
-                """
-                SELECT c.code, c.percent, c.active, c.user_id, c.used_by,
-                       c.milestone, u.full_name, u.username
-                FROM coupons c
-                LEFT JOIN users u ON u.telegram_id=c.user_id
-                ORDER BY c.created_at DESC
-                LIMIT 35
-                """
-            ).fetchall()
+            rows = con.execute("""
+                SELECT code, percent, active, user_id, used_by, milestone
+                FROM coupons ORDER BY created_at DESC LIMIT 20
+            """).fetchall()
             total = con.execute("SELECT COUNT(*) FROM coupons").fetchone()[0]
             active_count = con.execute(
                 "SELECT COUNT(*) FROM coupons WHERE active=1 AND used_by IS NULL"
             ).fetchone()[0]
+            used_count = con.execute(
+                "SELECT COUNT(*) FROM coupons WHERE used_by IS NOT NULL"
+            ).fetchone()[0]
 
-        if rows:
-            lines = []
-            for row in rows:
-                status = "🟢 Aktif" if row[2] and row[4] is None else (
-                    "🔴 Kullanıldı" if row[4] is not None else "⚪ Pasif"
-                )
-                owner = (
-                    f"{row[6] or 'Müşteri'} (@{row[7]}) — ID: {row[3]}"
-                    if row[3] is not None else "Genel kupon"
-                )
-                target = f" | Hedef: {row[5]} alışveriş" if row[5] else ""
-                lines.append(
-                    f"🎟 {row[0]} — %{row[1]} — {status}\n"
-                    f"   {owner}{target}"
-                )
-            body = "\n\n".join(lines)
-        else:
-            body = "Kupon kaydı bulunamadı. HABIB10 başlangıç kuponu da burada görünmelidir."
+        lines = []
+        buttons = []
+        for row in rows:
+            code, percent, active, owner_id, used_by, milestone = row
+            status = "🔴 Kullanıldı" if used_by is not None else (
+                "🟢 Aktif" if active else "⚪ Pasif"
+            )
+            owner = f" | Kullanıcı: {owner_id}" if owner_id else " | Genel"
+            reward = f" | {milestone} alışveriş ödülü" if milestone else ""
+            lines.append(f"🎟 {code} — %{percent} — {status}{owner}{reward}")
+            if owner_id is None and used_by is None:
+                buttons.append([InlineKeyboardButton(
+                    ("⏸ Devre dışı: " if active else "▶️ Etkinleştir: ") + code[:28],
+                    callback_data=f"admin:coupon:toggle:{code}",
+                )])
 
+        body = "\n".join(lines) if lines else "Kayıtlı kupon yok."
+        buttons = [
+            [InlineKeyboardButton("➕ Yeni kupon oluştur", callback_data="admin:coupon:create")],
+            [InlineKeyboardButton("📜 Kullanım geçmişi", callback_data="admin:coupon:history")],
+        ] + buttons[:12] + [
+            [InlineKeyboardButton("🔄 Yenile", callback_data="admin:coupons")],
+            [InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")],
+        ]
         await query.edit_message_text(
-            "🎟 TÜM İNDİRİM KUPONLARI\n\n"
-            f"Toplam kayıt: {total} | Aktif: {active_count}\n\n"
+            "🎟 KUPON YÖNETİMİ\n\n"
+            f"Toplam: {total} | Aktif: {active_count} | Kullanılmış: {used_count}\n\n"
             + body
-            + "\n\nOTOMATİK ÖDÜLLER\n"
-            "• 10 uygun alışveriş (1800 UC+): %10\n"
-            "• 30 uygun alışveriş (1800 UC+): %50\n"
-            "• 100 uygun alışveriş (1800 UC+): %100\n\n"
-            "Yeni ödül müşteriye verildiğinde listeye eklenir. "
-            "Bir kupon kullanıldığında kod otomatik yenilenir ve tekrar Aktif görünür. "
-            "Listeyi yeniden açmak güncel verileri gösterir.\n"
-            "Not: Bunlar demo kuponlarıdır; gerçek ödeme/UC işlemi yapılmaz.",
+            + "\n\nOtomatik ödüller: 10 / 30 / 100 adet 1800 UC+ demo siparişi. "
+            "Ödül kuponları tek kullanımlıktır. Buradan genel kuponları açıp kapatabilirsin. "
+            "Bu sistem demo amaçlıdır; gerçek ödeme veya UC teslimatı yoktur.",
+            reply_markup=InlineKeyboardMarkup(buttons),
+        )
+        return
+
+    if section == "coupon_history":
+        with db() as con:
+            rows = con.execute("""
+                SELECT c.code, c.percent, c.used_by, c.used_at,
+                       c.used_order_id, u.full_name
+                FROM coupons c
+                LEFT JOIN users u ON u.telegram_id=c.used_by
+                WHERE c.used_by IS NOT NULL
+                ORDER BY c.used_at DESC LIMIT 25
+            """).fetchall()
+        if rows:
+            body = "\n\n".join(
+                f"🎟 {r[0]} — %{r[1]}\n"
+                f"👤 {r[5] or 'Kullanıcı'} | ID: {r[2]}\n"
+                f"📦 Sipariş: #{r[4] or 'Bilinmiyor'}\n"
+                f"🕒 {r[3] or 'Tarih yok'}"
+                for r in rows
+            )
+        else:
+            body = "Henüz kullanılmış kupon yok."
+        await query.edit_message_text(
+            "📜 KUPON KULLANIM GEÇMİŞİ\n\n" + body,
             reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton("🔄 Listeyi yenile", callback_data="admin:coupons")],
-                [InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")],
+                [InlineKeyboardButton("⬅️ Kupon yönetimi", callback_data="admin:coupons")],
+                [InlineKeyboardButton("⬅️ Yönetici paneli", callback_data="admin:home")],
             ]),
         )
         return
@@ -1040,6 +1063,44 @@ async def callback_handler(update, context):
                 "En fazla 2000 karakter. İptal için /cancel yaz.",
                 reply_markup=admin_back(),
             )
+            return
+
+        if data == "admin:coupon:create":
+            context.user_data["admin_stage"] = "create_coupon"
+            await query.edit_message_text(
+                "➕ YENİ GENEL DEMO KUPONU\n\n"
+                "Şu formatta gönder: KOD YÜZDE\n"
+                "Örnek: HABIB25 25\n\n"
+                "Kod 4-24 karakter; yalnızca A-Z, 0-9 ve _ kullan. "
+                "İndirim 1-99 arasında olmalı.\n"
+                "İptal: /cancel"
+            )
+            return
+
+        if data == "admin:coupon:history":
+            await show_admin_section(query, context, "coupon_history")
+            return
+
+        if data.startswith("admin:coupon:toggle:"):
+            code = data[len("admin:coupon:toggle:"):].strip().upper()
+            with db() as con:
+                row = con.execute("""
+                    SELECT active, used_by, user_id, milestone
+                    FROM coupons WHERE code=?
+                """, (code,)).fetchone()
+                if not row or row[1] is not None or row[2] is not None or row[3] is not None:
+                    await query.answer(
+                        "Bu kupon bulunamadı veya yönetim için uygun değil.",
+                        show_alert=True,
+                    )
+                    return
+                new_active = 0 if row[0] else 1
+                con.execute(
+                    "UPDATE coupons SET active=? WHERE code=? AND used_by IS NULL AND user_id IS NULL",
+                    (new_active, code),
+                )
+            await query.answer("Kupon " + ("devre dışı bırakıldı." if not new_active else "yeniden etkinleştirildi."))
+            await show_admin_section(query, context, "coupons")
             return
 
         if data.startswith("admin:ticket:"):
@@ -1398,6 +1459,49 @@ async def text_handler(update, context):
             await message.reply_text(
                 f"✅ {PACKAGES[package]} yeni fiyatı: ${price:.2f}\n"
                 "Fiyat güncellendi."
+            )
+            return
+
+        if admin_stage == "create_coupon":
+            import re
+            parts = text.split()
+            if len(parts) != 2:
+                await message.reply_text(
+                    "Format hatalı. Örnek: HABIB25 25"
+                )
+                return
+            code, percent_text = parts[0].upper(), parts[1]
+            if (
+                not re.fullmatch(r"[A-Z0-9_]{4,24}", code)
+                or code == "5000UCHEDIYESI"
+                or not percent_text.isdigit()
+                or not 1 <= int(percent_text) <= 99
+            ):
+                await message.reply_text(
+                    "Kod 4-24 karakter A-Z/0-9/_ olmalı; indirim 1-99 arasında olmalı."
+                )
+                return
+            with db() as con:
+                exists = con.execute(
+                    "SELECT 1 FROM coupons WHERE code=?", (code,)
+                ).fetchone()
+                if exists:
+                    await message.reply_text("Bu kod zaten kayıtlı. Başka bir kod dene.")
+                    return
+                con.execute("""
+                    INSERT INTO coupons(
+                        code, percent, active, created_at, user_id, milestone
+                    ) VALUES(?, ?, 1, ?, NULL, NULL)
+                """, (
+                    code, int(percent_text),
+                    datetime.now(timezone.utc).isoformat(),
+                ))
+            context.user_data.pop("admin_stage", None)
+            await message.reply_text(
+                f"✅ Demo kuponu oluşturuldu.\nKod: {code}\n"
+                f"İndirim: %{int(percent_text)}\nDurum: Aktif\n"
+                "Kupon yönetimi ekranından kapatıp yeniden açabilirsin. "
+                "Gerçek ödeme/UC işlemi değildir."
             )
             return
 
