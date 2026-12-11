@@ -34,16 +34,25 @@ button{width:100%;border:0;border-radius:12px;background:#2563eb;color:#fff;font
  <div class="field">Kart sahibi: ÖRNEK KULLANICI</div>
  <div class="field">Kart numarası: 0000 0000 0000 0000</div>
  <div class="row"><div class="field">Son kullanma: AA/YY</div><div class="field">CVV: 000</div></div>
- <button id="demo">Demo işlemini göster</button>
- <div class="result" id="result">✓ Demo tamamlandı. Herhangi bir ödeme alınmadı ve kart bilgisi işlenmedi.</div>
+ <button id="demo">Demo işlemini tamamla</button>
+ <div class="result" id="result">✓ Demo tamamlandı. Telegram botuna dönüyorsun…</div>
  <div class="foot">GÜVENLİ DEMO • GERÇEK ÖDEME YOK</div>
 </main>
 <script>
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
 document.getElementById('demo').addEventListener('click',()=>{
- document.getElementById('result').style.display='block';
+ const result=document.getElementById('result');
+ result.style.display='block';
+ document.getElementById('demo').disabled=true;
+ document.getElementById('demo').textContent='Telegram botuna dönülüyor…';
  if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+ const returnUrl='https://t.me/habib_uc_bot?start=demo_done';
+ if(tg&&typeof tg.openTelegramLink==='function'){
+   tg.openTelegramLink(returnUrl);
+ }else{
+   window.location.href=returnUrl;
+ }
 });
 </script>
 </body>
