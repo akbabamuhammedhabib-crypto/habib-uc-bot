@@ -1899,7 +1899,7 @@ def main():
     if not token:
         raise RuntimeError("BOT_TOKEN is not configured.")
     if not ADMIN_IDS:
-        raise RuntimeError("ADMIN_IDS is not configured. Set one or more Telegram numeric IDs.")
+        logger.warning("ADMIN_IDS is not configured; admin-only features are disabled.")
     if not render_url.startswith("https://"):
         raise RuntimeError("RENDER_EXTERNAL_URL is missing or is not HTTPS.")
 
