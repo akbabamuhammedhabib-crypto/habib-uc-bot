@@ -1438,7 +1438,7 @@ async def text_handler(update, context):
             try:
                 await context.bot.send_message(
                     chat_id=target_id,
-                    text="💬 HABIB UC YÖNETİCİ MESAJI\\n\\n" + text,
+                    text="💬 HABIB UC YÖNETİCİ MESAJI\n\n" + text,
                 )
                 await message.reply_text(
                     f"✅ Mesaj müşteriye gönderildi. Telegram ID: {target_id}"
