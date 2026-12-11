@@ -697,7 +697,7 @@ async def show_admin_stats(query, period="all"):
         orders, uc, demo_total, original_total = con.execute(f"""
             SELECT COUNT(*), COALESCE(SUM(uc_amount), 0),
                    COALESCE(SUM(price), 0),
-                   COALESCE(SUM(NULLIF(original_price, 0)), 0)
+                   COALESCE(SUM(CASE WHEN original_price > 0 THEN original_price ELSE price END), 0)
             FROM orders WHERE {where}
         """).fetchone()
         customers = con.execute(
@@ -731,16 +731,16 @@ async def show_admin_stats(query, period="all"):
         [InlineKeyboardButton("⬅️ Yönetici paneline dön", callback_data="admin:home")],
     ])
     await query.edit_message_text(
-        f"📊 İSTATİSTİKLER — {label}\\n\\n"
-        f"📦 Demo sipariş sayısı: {orders}\\n"
-        f"👥 Sipariş veren müşteri: {customers}\\n"
-        f"👤 Toplam kayıtlı kullanıcı: {all_customers}\\n"
-        f"🪙 Demo UC toplamı: {int(uc or 0):,}\\n"
-        f"🏆 En popüler paket: {popular_text}\\n"
-        f"🎟 Kullanılan kupon: {coupon_uses}\\n"
-        f"💸 Uygulanan demo indirim: ${discounts:.2f}\\n"
-        f"💵 İndirim sonrası demo toplam: ${float(demo_total or 0):.2f}\\n"
-        f"💬 Açık destek talebi: {tickets}\\n\\n"
+        f"📊 İSTATİSTİKLER — {label}\n\n"
+        f"📦 Demo sipariş sayısı: {orders}\n"
+        f"👥 Sipariş veren müşteri: {customers}\n"
+        f"👤 Toplam kayıtlı kullanıcı: {all_customers}\n"
+        f"🪙 Demo UC toplamı: {int(uc or 0):,}\n"
+        f"🏆 En popüler paket: {popular_text}\n"
+        f"🎟 Kullanılan kupon: {coupon_uses}\n"
+        f"💸 Uygulanan demo indirim: ${discounts:.2f}\n"
+        f"💵 İndirim sonrası demo toplam: ${float(demo_total or 0):.2f}\n"
+        f"💬 Açık destek talebi: {tickets}\n\n"
         "⚠️ Bunlar yalnızca demo kayıtlarıdır; gerçek satış, tahsilat veya gelir değildir.",
         reply_markup=keyboard,
     )
