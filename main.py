@@ -1089,9 +1089,9 @@ async def callback_handler(update, context):
                     FROM coupons WHERE code=?
                 """, (code,)).fetchone()
                 if not row or row[1] is not None or row[2] is not None or row[3] is not None:
-                    await query.answer(
+                    await query.edit_message_text(
                         "Bu kupon bulunamadı veya yönetim için uygun değil.",
-                        show_alert=True,
+                        reply_markup=admin_back(),
                     )
                     return
                 new_active = 0 if row[0] else 1
@@ -1099,7 +1099,6 @@ async def callback_handler(update, context):
                     "UPDATE coupons SET active=? WHERE code=? AND used_by IS NULL AND user_id IS NULL",
                     (new_active, code),
                 )
-            await query.answer("Kupon " + ("devre dışı bırakıldı." if not new_active else "yeniden etkinleştirildi."))
             await show_admin_section(query, context, "coupons")
             return
 
