@@ -1897,6 +1897,7 @@ async def text_handler(update, context):
                 ]]),
             )
         else:
+            context.user_data["coupon"] = found
             await message.reply_text(
                 "✅ Kupon uygulandı!\n\n" + order_summary_text(context),
                 reply_markup=order_summary_keyboard(context),
