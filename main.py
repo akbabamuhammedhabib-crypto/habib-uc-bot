@@ -6,7 +6,7 @@ import secrets
 import sqlite3
 from datetime import datetime, timezone
 
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler,
     MessageHandler, ContextTypes, filters,
@@ -610,7 +610,14 @@ def language_keyboard():
 
 
 def main_keyboard(context):
-    rows = []
+    rows = [[
+        InlineKeyboardButton(
+            "🛒 UC Satın Al — Mini App",
+            web_app=WebAppInfo(
+                url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html"
+            ),
+        )
+    ]]
     items = list(PACKAGES.items())
 
     for i in range(0, len(items), 2):
@@ -1541,6 +1548,12 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             payment_text,
             reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton(
+                    "🛒 HABIB UC Mini App'i aç",
+                    web_app=WebAppInfo(
+                        url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html"
+                    ),
+                )],
                 [InlineKeyboardButton(
                     "🌐 Midasbuy resmi sitesini aç",
                     url="https://www.midasbuy.com/"
