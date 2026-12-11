@@ -1510,11 +1510,43 @@ async def callback_handler(update, context):
         return
 
     if data == "payment":
+        package = context.user_data.get("package")
+        coupon = context.user_data.get("coupon")
+        if package not in PACKAGES:
+            await query.edit_message_text(tr(context, "start_again"))
+            return
+
+        base_price = get_price(package)
+        discount = coupon["percent"] if coupon and package != "50" else 0
+        demo_total = round(base_price * (100 - discount) / 100, 2)
+        uc_budget = round(demo_total * 0.90, 2)
+        demo_profit = round(demo_total * 0.10, 2)
+
+        payment_text = (
+            "💳 DEMO ÖDEME EKRANI\\n\\n"
+            "⚠️ BU EKRAN SADECE TASARIM DEMOSUDUR. GERÇEK ÖDEME ALINMAZ.\\n"
+            "Kart bilgisi girişi kapalıdır; hiçbir kart verisi istenmez veya kaydedilmez.\\n\\n"
+            "━━━━━━━━━━━━━━━━━━\\n"
+            "💳 ÖRNEK KART ALANI (PASİF)\\n"
+            "Kart numarası: •••• •••• •••• ••••\\n"
+            "Son kullanma: AA/YY\\n"
+            "CVV: •••\\n"
+            "━━━━━━━━━━━━━━━━━━\\n\\n"
+            f"Sipariş toplamı: ${demo_total:.2f}\\n"
+            f"UC bütçesi (%90): ${uc_budget:.2f}\\n"
+            f"Brüt kâr (%10): ${demo_profit:.2f}\\n\\n"
+            "Midasbuy yalnızca resmi sitesini açan bağlantı olarak eklenmiştir. "
+            "Bu bot Midasbuy'a sipariş veya ödeme bilgisi göndermez."
+        )
         await query.edit_message_text(
-            tr(context, "payment"),
+            payment_text,
             reply_markup=InlineKeyboardMarkup([
                 [InlineKeyboardButton(
-                    tr(context, "finish"), callback_data="finish_demo"
+                    "🌐 Midasbuy resmi sitesini aç",
+                    url="https://www.midasbuy.com/"
+                )],
+                [InlineKeyboardButton(
+                    "✅ Demo işlemini tamamla", callback_data="finish_demo"
                 )],
                 [InlineKeyboardButton(
                     tr(context, "cancel"), callback_data="cancel"
