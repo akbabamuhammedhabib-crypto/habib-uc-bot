@@ -1325,6 +1325,10 @@ async def callback_handler(update, context):
             await show_admin_section(query, context, "coupon_history")
             return
 
+        if data == "admin:joke_code":
+            await show_admin_section(query, context, "joke_code")
+            return
+
         if data.startswith("admin:coupon:toggle:"):
             code = data[len("admin:coupon:toggle:"):].strip().upper()
             with db() as con:
