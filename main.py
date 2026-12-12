@@ -979,7 +979,7 @@ async def show_admin_section(query, context, section):
             lines.append(
                 f"#{request_id} — {shown_name} ({shown_username})\n"
                 f"Telegram ID: {telegram_id}\nPUBG ID: {player_id}\n"
-                f"Paket: {package} UC | Demo tutar: $\{price:.2f}\n"
+                f"Paket: {package} UC | Demo tutar: ${price:.2f}\n"
                 f"Tarih: {created_at[:16].replace('T', ' ')}"
             )
             buttons.append([InlineKeyboardButton(
@@ -1798,7 +1798,7 @@ async def callback_handler(update, context):
             "📋 DEMO İSTEĞİN KAYDEDİLDİ\n\n"
             f"İstek numarası: #{request_id}\n"
             f"PUBG ID: {player_id}\nPaket: {package} UC\n"
-            f"Demo tutar: $\{total:.2f}\n\n"
+            f"Demo tutar: ${total:.2f}\n\n"
             "Bu seçenek yalnızca test içindir. Gerçek ödeme alınmaz ve UC yüklemesi yapılmaz."
         )
         for admin_id in ADMIN_IDS:
@@ -1811,7 +1811,7 @@ async def callback_handler(update, context):
                         f"Müşteri: {user.full_name or 'İsim yok'} "
                         f"(@{user.username or 'kullanıcı adı yok'})\n"
                         f"Telegram ID: {user.id}\nPUBG ID: {player_id}\n"
-                        f"Paket: {package} UC | Demo tutar: $\{total:.2f}\n\n"
+                        f"Paket: {package} UC | Demo tutar: ${total:.2f}\n\n"
                         "İstek Listesi bölümünden görüntüleyebilirsin."
                     ),
                 )
