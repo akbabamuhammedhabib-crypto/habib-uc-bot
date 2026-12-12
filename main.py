@@ -271,6 +271,20 @@ def init_db():
             )
         """)
         con.execute("""
+            CREATE TABLE IF NOT EXISTS manual_requests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                telegram_id INTEGER NOT NULL,
+                username TEXT,
+                full_name TEXT,
+                player_id TEXT NOT NULL,
+                package TEXT NOT NULL,
+                price REAL NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_at TEXT NOT NULL,
+                completed_at TEXT
+            )
+        """)
+        con.execute("""
             CREATE TABLE IF NOT EXISTS support (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 telegram_id INTEGER NOT NULL,
@@ -704,6 +718,9 @@ def admin_keyboard():
             InlineKeyboardButton("📊 İstatistikler", callback_data="admin:stats"),
         ],
         [
+            InlineKeyboardButton("📋 İstek Listesi", callback_data="admin:manual_requests"),
+        ],
+        [
             InlineKeyboardButton("💬 Destek", callback_data="admin:support"),
             InlineKeyboardButton("⚙️ Ayarlar", callback_data="admin:settings"),
         ],
@@ -932,6 +949,54 @@ async def show_admin_section(query, context, section):
 
     if section == "orders":
         await show_admin_orders(query, "all")
+        return
+
+    if section == "manual_requests":
+        with db() as con:
+            rows = con.execute("""
+                SELECT id, telegram_id, username, full_name, player_id,
+                       package, price, created_at
+                FROM manual_requests
+                WHERE status='pending'
+                ORDER BY id DESC LIMIT 30
+            """).fetchall()
+        if not rows:
+            await query.edit_message_text(
+                "📋 İSTEK LİSTESİ\n\nBekleyen demo isteği yok.",
+                reply_markup=InlineKeyboardMarkup([
+                    [InlineKeyboardButton("🔄 Yenile", callback_data="admin:manual_requests")],
+                    [InlineKeyboardButton("⬅️ Yönetici paneli", callback_data="admin:home")],
+                ]),
+            )
+            return
+
+        lines = []
+        buttons = []
+        for row in rows:
+            request_id, telegram_id, username, full_name, player_id, package, price, created_at = row
+            shown_name = full_name or "İsim yok"
+            shown_username = f"@{username}" if username else "Kullanıcı adı yok"
+            lines.append(
+                f"#{request_id} — {shown_name} ({shown_username})\n"
+                f"Telegram ID: {telegram_id}\nPUBG ID: {player_id}\n"
+                f"Paket: {package} UC | Demo tutar: $\{price:.2f}\n"
+                f"Tarih: {created_at[:16].replace('T', ' ')}"
+            )
+            buttons.append([InlineKeyboardButton(
+                f"🟢 ✓ Demo isteğini tamamla #{request_id}",
+                callback_data=f"admin:manual_done:{request_id}",
+            )])
+        buttons.extend([
+            [InlineKeyboardButton("🔄 Yenile", callback_data="admin:manual_requests")],
+            [InlineKeyboardButton("⬅️ Yönetici paneli", callback_data="admin:home")],
+        ])
+        await query.edit_message_text(
+            "📋 İSTEK LİSTESİ — BEKLEYEN DEMO İSTEKLERİ\n\n"
+            + "\n\n".join(lines)
+            + "\n\n⚠️ Bu liste test amaçlıdır. Gerçek ödeme veya UC yüklemesi yapılmaz. "
+              "Yeşil tik yalnızca müşteriye demo bildirimi gönderir.",
+            reply_markup=InlineKeyboardMarkup(buttons),
+        )
         return
 
     if section == "customers":
@@ -1261,6 +1326,58 @@ async def callback_handler(update, context):
     if data.startswith("admin:"):
         if query.from_user.id not in ADMIN_IDS:
             await query.answer("⛔ Yetkiniz yok.", show_alert=True)
+            return
+
+        if data == "admin:manual_requests":
+            await show_admin_section(query, context, "manual_requests")
+            return
+
+        if data.startswith("admin:manual_done:"):
+            try:
+                request_id = int(data.rsplit(":", 1)[1])
+            except ValueError:
+                await query.answer("Geçersiz istek.", show_alert=True)
+                return
+            with db() as con:
+                row = con.execute("""
+                    SELECT telegram_id, player_id, package
+                    FROM manual_requests
+                    WHERE id=? AND status='pending'
+                """, (request_id,)).fetchone()
+                if not row:
+                    await query.answer("İstek bulunamadı veya daha önce tamamlandı.", show_alert=True)
+                    await show_admin_section(query, context, "manual_requests")
+                    return
+                con.execute("""
+                    UPDATE manual_requests SET status='processing'
+                    WHERE id=? AND status='pending'
+                """, (request_id,))
+            try:
+                await context.bot.send_message(
+                    chat_id=row[0],
+                    text=(
+                        "✅ HABIB UC — DEMO BİLDİRİMİ\n\n"
+                        f"PUBG ID: {row[1]}\nPaket: {row[2]} UC\n\n"
+                        "Demo isteğin tamamlandı olarak işaretlendi. "
+                        "Bu test sürümünde gerçek ödeme alınmadı ve UC yüklenmedi."
+                    ),
+                )
+                with db() as con:
+                    con.execute("""
+                        UPDATE manual_requests
+                        SET status='demo_completed', completed_at=?
+                        WHERE id=? AND status='processing'
+                    """, (datetime.now(timezone.utc).isoformat(), request_id))
+                await query.answer("Demo bildirimi yalnızca ilgili müşteriye gönderildi.")
+            except Exception:
+                logger.exception("Manual request demo notification failed.")
+                with db() as con:
+                    con.execute("""
+                        UPDATE manual_requests SET status='pending'
+                        WHERE id=? AND status='processing'
+                    """, (request_id,))
+                await query.answer("Bildirim gönderilemedi; istek listede bırakıldı.", show_alert=True)
+            await show_admin_section(query, context, "manual_requests")
             return
 
         if data == "admin:home":
@@ -1643,10 +1760,63 @@ async def callback_handler(update, context):
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={lang}"
                 )],
                 [InlineKeyboardButton(
+                    "🧾 Manuel ödeme seçeneği (DEMO)",
+                    callback_data="payment:manual_demo",
+                )],
+                [InlineKeyboardButton(
                     tr(context, "cancel"), callback_data="cancel"
                 )],
             ]),
         )
+        return
+
+    if data == "payment:manual_demo":
+        package = context.user_data.get("package")
+        player_id = context.user_data.get("player_id")
+        if package not in PACKAGES or not player_id:
+            await query.edit_message_text(tr(context, "start_again"))
+            return
+        coupon = context.user_data.get("coupon")
+        discount = int(coupon["percent"]) if coupon and package != "50" else 0
+        total = round(get_price(package) * (100 - discount) / 100, 2)
+        now = datetime.now(timezone.utc).isoformat()
+        user = query.from_user
+        with db() as con:
+            cur = con.execute("""
+                INSERT INTO manual_requests(
+                    telegram_id, username, full_name, player_id,
+                    package, price, status, created_at
+                ) VALUES(?, ?, ?, ?, ?, ?, 'pending', ?)
+            """, (
+                user.id, user.username or "", user.full_name or "",
+                player_id, package, total, now,
+            ))
+            request_id = cur.lastrowid
+        context.user_data.clear()
+        context.user_data["lang"] = "tr"
+        await query.edit_message_text(
+            "📋 DEMO İSTEĞİN KAYDEDİLDİ\n\n"
+            f"İstek numarası: #{request_id}\n"
+            f"PUBG ID: {player_id}\nPaket: {package} UC\n"
+            f"Demo tutar: $\{total:.2f}\n\n"
+            "Bu seçenek yalnızca test içindir. Gerçek ödeme alınmaz ve UC yüklemesi yapılmaz."
+        )
+        for admin_id in ADMIN_IDS:
+            try:
+                await context.bot.send_message(
+                    chat_id=admin_id,
+                    text=(
+                        "📋 YENİ DEMO İSTEĞİ\n\n"
+                        f"İstek: #{request_id}\n"
+                        f"Müşteri: {user.full_name or 'İsim yok'} "
+                        f"(@{user.username or 'kullanıcı adı yok'})\n"
+                        f"Telegram ID: {user.id}\nPUBG ID: {player_id}\n"
+                        f"Paket: {package} UC | Demo tutar: $\{total:.2f}\n\n"
+                        "İstek Listesi bölümünden görüntüleyebilirsin."
+                    ),
+                )
+            except Exception:
+                logger.warning("Could not notify an admin about a demo request.")
         return
 
     if data == "finish_demo":
