@@ -119,6 +119,7 @@ TEXTS = {
         "no_orders": "You have no recorded orders yet.",
         "maintenance": "The bot is temporarily under maintenance. Please try again later.",
         "start_again": "Use /start to begin.",
+        "mini_app": tr(context, "mini_app"),
         "sticker_error": "The duck sticker could not be sent.",
     },
     "tr": {
@@ -151,6 +152,7 @@ TEXTS = {
         "no_orders": "Henüz kayıtlı siparişin yok.",
         "maintenance": "Bot geçici olarak bakımda. Lütfen daha sonra tekrar dene.",
         "start_again": "Başlamak için /start yaz.",
+        "mini_app": "🛍 HABIB COMMUNITY Mini Uygulama",
         "sticker_error": "Ördek sticker'ı gönderilemedi.",
     },
     "ar": {
@@ -183,6 +185,7 @@ TEXTS = {
         "no_orders": "ليس لديك طلبات مسجلة حتى الآن.",
         "maintenance": "البوت تحت الصيانة مؤقتاً. يرجى المحاولة لاحقاً.",
         "start_again": "أرسل /start للبدء.",
+        "mini_app": "🛍 تطبيق HABIB COMMUNITY",
         "sticker_error": "تعذر إرسال ملصق البطة.",
     },
     "ku": {
@@ -215,6 +218,7 @@ TEXTS = {
         "no_orders": "Hêj tu siparîşên te yên tomarkirî tune ne.",
         "maintenance": "Bot demkî di bin çêkirinê de ye. Paşê dîsa biceribîne.",
         "start_again": "Ji bo destpêkirinê /start binivîse.",
+        "mini_app": "🛍 Mini App ya HABIB COMMUNITY",
         "sticker_error": "Şiklê ordekê nehat şandin.",
     },
 }
@@ -680,7 +684,7 @@ def main_keyboard(context):
         ],
         [
             InlineKeyboardButton(
-                "🛍 HABIB COMMUNITY Mini App",
+                tr(context, "mini_app"),
                 web_app=WebAppInfo(
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/miniapp.html?source=uc&lang={context.user_data.get('lang', 'tr')}"
                 ),
@@ -1845,9 +1849,9 @@ async def callback_handler(update, context):
         await query.message.reply_text(tr(context, "card_notice"))
         mini_app_keyboard = InlineKeyboardMarkup([[
             InlineKeyboardButton(
-                "🛍 HABIB COMMUNITY Mini App",
+                tr(context, "mini_app"),
                 web_app=WebAppInfo(
-                    url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/miniapp.html?source=uc"
+                    url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/miniapp.html?source=uc&lang={context.user_data.get('lang', 'tr')}"
                 ),
             )
         ]])
