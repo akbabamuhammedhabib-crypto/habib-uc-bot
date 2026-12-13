@@ -57,13 +57,23 @@ if(tg){tg.ready();tg.expand();}
 const params=new URLSearchParams(location.search);
 const select=document.getElementById("language");
 function setLanguage(lang){
- const t=translations[lang]||translations.tr;
+ const t=translations[lang]||translations.en;
  document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  Object.keys(t).forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=t[id];});
  select.value=lang;
 }
+function detectLanguage(){
+ const requested=params.get("lang");
+ if(translations[requested]) return requested;
+ const telegramLang=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code||navigator.language||"en").toLowerCase();
+ if(telegramLang.startsWith("tr")) return "tr";
+ if(telegramLang.startsWith("ar")) return "ar";
+ if(telegramLang.startsWith("ku")||telegramLang.startsWith("ckb")) return "ku";
+ return "en";
+}
 select.addEventListener("change",()=>setLanguage(select.value));
-setLanguage(translations[params.get("lang")]?params.get("lang"):"tr");
+setLanguage(detectLanguage());
 function openBot(url){if(tg&&typeof tg.openTelegramLink==="function")tg.openTelegramLink(url);else window.location.href=url;}
 document.getElementById("ucButton").addEventListener("click",()=>openBot("https://t.me/habib_uc_bot"));
 document.getElementById("steamButton").addEventListener("click",()=>openBot("https://t.me/HABIB_STEAM_KOD_bot"));
