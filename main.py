@@ -649,9 +649,9 @@ def main_keyboard(context):
     rows = []
     items = list(PACKAGES.items())
 
-    for i in range(0, len(items), 2):
+    for i in range(len(items)):
         row = []
-        for amount, label in items[i:i + 2]:
+        for amount, label in items[i:i + 1]:
             row.append(InlineKeyboardButton(
                 f"🧪 {label}",
                 callback_data=f"package:{amount}",
@@ -1229,7 +1229,6 @@ async def show_admin_section(query, context, section):
         status = "AÇIK" if maintenance else "KAPALI"
 
         buttons = [
-            [InlineKeyboardButton("💲 Paket fiyatlarını değiştir", callback_data="admin:price")],
             [InlineKeyboardButton(
                 f"🛠 Bakım modunu değiştir (şu an {status})",
                 callback_data="admin:maintenance",
@@ -1241,7 +1240,7 @@ async def show_admin_section(query, context, section):
         await query.edit_message_text(
             "⚙️ YÖNETİCİ AYARLARI\n\n"
             f"Bakım modu: {status}\n"
-            "Buradan fiyatları, bakım modunu ve duyuruları yönetebilirsin.",
+            "Buradan bakım modunu ve duyuruları yönetebilirsin.",
             reply_markup=InlineKeyboardMarkup(buttons),
         )
         return
@@ -1514,32 +1513,10 @@ async def callback_handler(update, context):
             )
             return
 
-        if data == "admin:price":
-            buttons = [
-                [InlineKeyboardButton(
-                    f"{label} — ${get_price(amount):.2f}",
-                    callback_data=f"admin:setprice:{amount}",
-                )]
-                for amount, label in PACKAGES.items()
-            ]
-            buttons.append([InlineKeyboardButton(
-                "⬅️ Geri", callback_data="admin:settings"
-            )])
+        if data == "admin:price" or data.startswith("admin:setprice:"):
             await query.edit_message_text(
-                "💲 Fiyatını değiştirmek istediğin paketi seç:",
-                reply_markup=InlineKeyboardMarkup(buttons),
-            )
-            return
-
-        if data.startswith("admin:setprice:"):
-            package = data.rsplit(":", 1)[1]
-            if package not in PACKAGES:
-                return
-            context.user_data["admin_stage"] = "set_price"
-            context.user_data["price_package"] = package
-            await query.edit_message_text(
-                f"{PACKAGES[package]} için yeni USD fiyatını gönder.\n"
-                "Örnek: 4.99\n\nİptal için /cancel yaz."
+                "🧪 DEMO modunda gerçek paket fiyatı düzenlenmez.",
+                reply_markup=admin_back(),
             )
             return
 
@@ -1684,7 +1661,7 @@ async def callback_handler(update, context):
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES[amount]}\n"
             "🧪 DEMO ONLY\n"
-            + ("\nHangi salak bedava 50 UC verir ki? 😅\n\nDEMO: Gerçek UC yüklemesi yapılmaz.\n" if amount == "50" else "\n")
+            + "\n"
             + f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
         )
