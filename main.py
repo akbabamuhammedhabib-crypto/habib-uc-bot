@@ -91,11 +91,11 @@ LANGUAGES = {
 TEXTS = {
     "en": {
         "choose_language": "🌍 Choose your language:",
-        "welcome": "🐤 HABIB UC BOT\n\nWelcome! Please choose a UC package.\n\nDEMO MODE: No real payments or UC delivery.",
+        "welcome": "💛 HABIB UC BOT\n\nWelcome! Please choose a UC package.\n\nDEMO MODE: No real payments or UC delivery.",
         "packages": "Please choose a UC package:",
         "player_id": "Send your PUBG Mobile Player ID (5-20 digits).\nUse /cancel to cancel.",
         "invalid_id": "Please send a Player ID containing 5-20 digits.",
-        "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: ${price}\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
+        "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: {price} TL\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
         "payment": "🏦 HABIB COMMUNITY Virtual Payment (DEMO)\n\nDisplay-only demo. No real payment is accepted. Do not send card numbers, CVV codes or banking passwords.",
         "manual_payment": "🧾 Manual payment option (DEMO)",
         "finish": "Complete payment",
@@ -120,18 +120,18 @@ TEXTS = {
         "no_orders": "You have no recorded orders yet.",
         "maintenance": "The bot is temporarily under maintenance. Please try again later.",
         "start_again": "Use /start to begin.",
-        "mini_app": "🛍 HABIB COMMUNITY Mini App",
+        "mini_app": "💛 HABIB COMMUNITY Mini App",
         "sticker_error": "The duck sticker could not be sent.",
     },
     "tr": {
         "choose_language": "🌍 Dilini seç:",
-        "welcome": "🐤 HABIB UC BOT\n\nHoş geldin! Lütfen bir UC paketi seç.\n\nDEMO MODU: Gerçek ödeme veya UC teslimatı yapılmaz.",
+        "welcome": "💛 HABIB UC BOT\n\nHoş geldin! Lütfen bir UC paketi seç.\n\nDEMO MODU: Gerçek ödeme veya UC teslimatı yapılmaz.",
         "packages": "Lütfen bir UC paketi seç:",
         "player_id": "PUBG Mobile oyuncu ID'ni gönder (5-20 rakam).\nİptal için /cancel yaz.",
         "invalid_id": "Lütfen 5-20 rakamdan oluşan bir PUBG ID gönder.",
-        "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: ${price}\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
+        "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: {price} TL\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
         "payment": "🏦 HABIB COMMUNITY Sanal Ödeme (DEMO)\n\nYalnızca arayüz demosudur. Gerçek ödeme alınmaz. Kart numarası, CVV, banka şifresi veya doğrulama kodu gönderme.",
-        "manual_payment": tr(context, "manual_payment"),
+        "manual_payment": "🧾 Manuel ödeme seçeneği (DEMO)",
         "finish": "Ödemeyi tamamla",
         "cancel": "İptal",
         "cancelled": "İşlem iptal edildi. Yeniden başlamak için /start yaz.",
@@ -154,16 +154,16 @@ TEXTS = {
         "no_orders": "Henüz kayıtlı siparişin yok.",
         "maintenance": "Bot geçici olarak bakımda. Lütfen daha sonra tekrar dene.",
         "start_again": "Başlamak için /start yaz.",
-        "mini_app": "🛍 HABIB COMMUNITY Mini Uygulama",
+        "mini_app": "💛 HABIB COMMUNITY Mini Uygulama",
         "sticker_error": "Ördek sticker'ı gönderilemedi.",
     },
     "ar": {
         "choose_language": "🌍 اختر لغتك:",
-        "welcome": "🐤 HABIB UC BOT\n\nمرحباً بك! يرجى اختيار باقة UC.\n\nالوضع التجريبي: لا توجد مدفوعات حقيقية أو تسليم UC.",
+        "welcome": "💛 HABIB UC BOT\n\nمرحباً بك! يرجى اختيار باقة UC.\n\nالوضع التجريبي: لا توجد مدفوعات حقيقية أو تسليم UC.",
         "packages": "يرجى اختيار باقة UC:",
         "player_id": "أرسل معرف لاعب PUBG Mobile (من 5 إلى 20 رقماً).\nللإلغاء أرسل /cancel.",
         "invalid_id": "يرجى إرسال معرف مكوّن من 5 إلى 20 رقماً.",
-        "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: ${price}\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
+        "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: {price} TL\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
         "payment": "🏦 الدفع الافتراضي من HABIB COMMUNITY (تجريبي)\n\nعرض تجريبي فقط. لا نقبل مدفوعات حقيقية. لا ترسل بيانات البطاقة أو CVV أو كلمة مرور البنك.",
         "manual_payment": "🧾 خيار الدفع اليدوي (تجريبي)",
         "finish": "إكمال الدفع التجريبي",
@@ -188,16 +188,16 @@ TEXTS = {
         "no_orders": "ليس لديك طلبات مسجلة حتى الآن.",
         "maintenance": "البوت تحت الصيانة مؤقتاً. يرجى المحاولة لاحقاً.",
         "start_again": "أرسل /start للبدء.",
-        "mini_app": "🛍 تطبيق HABIB COMMUNITY",
+        "mini_app": "💛 تطبيق HABIB COMMUNITY",
         "sticker_error": "تعذر إرسال ملصق البطة.",
     },
     "ku": {
         "choose_language": "🌍 Zimanê xwe hilbijêre:",
-        "welcome": "🐤 HABIB UC BOT\n\nBi xêr hatî! Ji kerema xwe pakêtek UC hilbijêre.\n\nMODA DEMO: Dayîna rastîn an radestkirina UC tune ye.",
+        "welcome": "💛 HABIB UC BOT\n\nBi xêr hatî! Ji kerema xwe pakêtek UC hilbijêre.\n\nMODA DEMO: Dayîna rastîn an radestkirina UC tune ye.",
         "packages": "Ji kerema xwe pakêtek UC hilbijêre:",
         "player_id": "Nasnameya PUBG Mobile bişîne (5-20 hejmar).\nJi bo betalkirinê /cancel binivîse.",
         "invalid_id": "Ji kerema xwe nasnameyek bi 5 heta 20 hejmaran bişîne.",
-        "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: ${price}\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
+        "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: {price} TL\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
         "payment": "🏦 Dravdana Virtual ya HABIB COMMUNITY (DEMO)\n\nTenê demo ye. Pereyên rastîn nayên wergirtin. Agahiyên kartê an şîfreyên bankê nenêre.",
         "manual_payment": "🧾 Vebijarka dravdana destî (DEMO)",
         "finish": "Dravdana demo temam bike",
@@ -222,7 +222,7 @@ TEXTS = {
         "no_orders": "Hêj tu siparîşên te yên tomarkirî tune ne.",
         "maintenance": "Bot demkî di bin çêkirinê de ye. Paşê dîsa biceribîne.",
         "start_again": "Ji bo destpêkirinê /start binivîse.",
-        "mini_app": "🛍 Mini App ya HABIB COMMUNITY",
+        "mini_app": "💛 Mini App ya HABIB COMMUNITY",
         "sticker_error": "Şiklê ordekê nehat şandin.",
     },
 }
@@ -669,7 +669,7 @@ def main_keyboard(context):
         row = []
         for amount, label in items[i:i + 1]:
             row.append(InlineKeyboardButton(
-                f"🧪 {label} — {format_demo_price(amount)} TL",
+                f" {label} — {format_demo_price(amount)} TL",
                 callback_data=f"package:{amount}",
             ))
         rows.append(row)
@@ -807,7 +807,7 @@ async def admin_panel(update, context):
         return
 
     await update.effective_message.reply_text(
-        "🐤 HABIB UC — YÖNETİCİ PANELİ\n\n"
+        "💛 HABIB UC — YÖNETİCİ PANELİ\n\n"
         f"👤 {user.full_name}\n"
         f"🆔 {user.id}\n\n"
         "Yönetim bölümünü seç:",
@@ -910,8 +910,8 @@ async def show_admin_stats(query, period="all"):
         f"🪙 Demo UC toplamı: {int(uc or 0):,}\n"
         f"🏆 En popüler paket: {popular_text}\n"
         f"🎟 Kullanılan kupon: {coupon_uses}\n"
-        "🧪 Demo indirim tutarı gösterilmez.\n"
-        "🧪 Demo toplamı gösterilmez.\n"
+        " Demo indirim tutarı gösterilmez.\n"
+        " Demo toplamı gösterilmez.\n"
         f"💬 Açık destek talebi: {tickets}\n\n"
         "⚠️ Bunlar yalnızca demo kayıtlarıdır; gerçek satış, tahsilat veya gelir değildir.",
         reply_markup=keyboard,
@@ -955,7 +955,7 @@ async def show_admin_customer(query, context, customer_id):
         f"Telegram ID: {user[0]}\nKayıt: {user[3][:10] if user[3] else 'Bilinmiyor'}\n\n"
         f"📦 Toplam demo sipariş: {stats[0]}\n"
         f"🪙 Demo UC toplamı: {stats[2]:,}\n"
-        "🧪 Demo sipariş değeri gösterilmez.\n"
+        " Demo sipariş değeri gösterilmez.\n"
         f"Son sipariş: {stats[3][:16].replace('T', ' ') if stats[3] else 'Yok'}\n\n"
         "🎟 KAZANILAN KUPONLAR\n" + coupon_text
         + "\n\nNot: Sipariş tutarları demo değeridir; gerçek gelir değildir.",
@@ -970,7 +970,7 @@ async def show_admin_customer(query, context, customer_id):
 async def show_admin_section(query, context, section):
     if section == "home":
         await query.edit_message_text(
-            "🐤 HABIB UC — YÖNETİCİ PANELİ\n\nBölüm seç:",
+            "💛 HABIB UC — YÖNETİCİ PANELİ\n\nBölüm seç:",
             reply_markup=admin_keyboard(),
         )
         return
@@ -1532,7 +1532,7 @@ async def callback_handler(update, context):
 
         if data == "admin:price" or data.startswith("admin:setprice:"):
             await query.edit_message_text(
-                "🧪 DEMO modunda gerçek paket fiyatı düzenlenmez.",
+                " DEMO modunda gerçek paket fiyatı düzenlenmez.",
                 reply_markup=admin_back(),
             )
             return
@@ -1677,7 +1677,7 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES[amount]}\n"
-            "🧪 DEMO ONLY\n"
+            " DEMO ONLY\n"
             + "\n"
             + f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
@@ -1700,7 +1700,7 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES.get(package, '')}\n"
-            "🧪 DEMO ONLY\n\n"
+            " DEMO ONLY\n\n"
             f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
         )
@@ -1714,7 +1714,7 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES.get(package, '')}\n"
-            "🧪 DEMO ONLY\n\n"
+            " DEMO ONLY\n\n"
             f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
         )
