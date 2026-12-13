@@ -1029,7 +1029,7 @@ async def show_admin_section(query, context, section):
 
         lines = [
             f"👤 {r[1]} (@{r[2] or 'yok'})\n"
-            f"🆔 {r[0]} | Sipariş: {r[3]} | Demo toplamı: ${r[4]:.2f}"
+            f"🆔 {r[0]} | Sipariş: {r[3]} | DEMO"
             for r in rows
         ]
         buttons = [
@@ -1720,7 +1720,7 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES.get(package, '')}\n"
-            f"${get_price(package):.2f}\n\n"
+            "🧪 DEMO ONLY\n\n"
             f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
         )
@@ -1788,7 +1788,7 @@ async def callback_handler(update, context):
             await query.edit_message_text(tr(context, "start_again"))
             return
         coupon = context.user_data.get("coupon")
-        discount = int(coupon["percent"]) if coupon and package != "50" else 0
+        discount = int(coupon["percent"]) if coupon else 0
         total = round(get_price(package) * (100 - discount) / 100, 2)
         now = datetime.now(timezone.utc).isoformat()
         user = query.from_user
