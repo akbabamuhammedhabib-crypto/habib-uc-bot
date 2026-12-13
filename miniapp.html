@@ -9,7 +9,9 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--panel2:#1d2a40;--text:#f8fafc;--muted:#a8b5c8;--line:#2b3b54;--accent:#60a5fa}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#203451 0,#0b1220 52%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:22px 16px calc(28px + env(safe-area-inset-bottom))}
-main{max-width:560px;margin:auto}.brand{font-size:12px;letter-spacing:3px;font-weight:800;color:#93c5fd}.hero{padding:18px 0 22px}.hero h1{font-size:29px;line-height:1.12;margin:8px 0}.hero p,.muted{color:var(--muted);line-height:1.5;font-size:14px}
+main{max-width:560px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:12px;letter-spacing:3px;font-weight:800;color:#93c5fd}
+select{background:#1d2a40;color:#f8fafc;border:1px solid #40536e;border-radius:10px;padding:9px;max-width:145px}
+.hero{padding:18px 0 22px}.hero h1{font-size:29px;line-height:1.12;margin:8px 0}.hero p,.muted{color:var(--muted);line-height:1.5;font-size:14px}
 .notice{border:1px solid #80652a;background:#332914;color:#f8dfa0;padding:13px;border-radius:14px;font-size:13px;line-height:1.45;margin:8px 0 20px}
 .section-title{font-size:17px;margin:22px 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:15px;min-height:112px}.tile .emoji{font-size:24px}.tile b{display:block;margin:8px 0 4px}.tile small{color:var(--muted);line-height:1.35}
 .actions{display:grid;gap:10px;margin-top:18px}button{border:0;border-radius:13px;padding:15px 16px;font-weight:750;font-size:15px;color:#081321;background:#93c5fd;width:100%}button.secondary{background:#26364e;color:var(--text);border:1px solid #40536e}
@@ -19,33 +21,53 @@ footer{text-align:center;color:#8191a8;font-size:12px;margin-top:24px;line-heigh
 </head>
 <body>
 <main>
- <div class="brand">HABIB COMMUNITY</div>
+ <div class="top"><div class="brand">HABIB COMMUNITY</div>
+ <select id="language" aria-label="Language">
+  <option value="tr">🇹🇷 Türkçe</option><option value="en">🇺🇸 English</option>
+  <option value="ar">🇸🇦 العربية</option><option value="ku">☀️ Kurdî</option>
+ </select></div>
  <section class="hero">
-  <h1>Hoş geldin! 👋</h1>
-  <p>PUBG UC ve Steam Cüzdan botlarımızın ortak DEMO merkezi.</p>
+  <h1 id="welcome">Hoş geldin! 👋</h1>
+  <p id="intro">PUBG UC ve Steam Cüzdan botlarımızın ortak DEMO merkezi.</p>
  </section>
- <div class="notice"><b>🧪 Yalnızca DEMO</b><br>Bu uygulama tanıtım ve arayüz denemesi içindir. Gerçek ödeme alınmaz, gerçek UC yüklenmez ve Steam kodu teslim edilmez. Kart veya banka bilgisi girme.</div>
- <h2 class="section-title">🎮 DEMO hizmetleri</h2>
+ <div class="notice"><b id="demoTitle">🧪 Yalnızca DEMO</b><br><span id="demoText">Bu uygulama tanıtım ve arayüz denemesi içindir. Gerçek ödeme alınmaz, gerçek UC yüklenmez ve Steam kodu teslim edilmez. Kart veya banka bilgisi girme.</span></div>
+ <h2 class="section-title" id="servicesTitle">🎮 DEMO hizmetleri</h2>
  <div class="grid">
-  <div class="tile"><span class="emoji">🐤</span><b>PUBG Mobile UC</b><small>Paketleri bot üzerinden görüntüle. Gerçek yükleme yoktur.</small></div>
-  <div class="tile"><span class="emoji">🎮</span><b>Steam Wallet</b><small>ABD bölgesi demo paketlerini bot üzerinden görüntüle. Gerçek kod yoktur.</small></div>
-  <div class="tile"><span class="emoji">🌍</span><b>Çoklu dil</b><small>Botların dil seçenekleri üzerinden devam edebilirsin.</small></div>
-  <div class="tile"><span class="emoji">❓</span><b>Destek</b><small>Yardım için bot içindeki destek bölümünü kullan.</small></div>
+  <div class="tile"><span class="emoji">🐤</span><b id="ucTitle">PUBG Mobile UC</b><small id="ucText">Paketleri bot üzerinden görüntüle. Gerçek yükleme yoktur.</small></div>
+  <div class="tile"><span class="emoji">🎮</span><b id="steamTitle">Steam Wallet</b><small id="steamText">ABD bölgesi demo paketlerini bot üzerinden görüntüle. Gerçek kod yoktur.</small></div>
+  <div class="tile"><span class="emoji">🌍</span><b id="langTitle">Çoklu dil</b><small id="langText">Dili bu menüden değiştirebilirsin.</small></div>
+  <div class="tile"><span class="emoji">🏦</span><b id="paymentTitle">Manuel / HABIB COMMUNITY Sanal Ödeme</b><small id="paymentText">Yalnızca DEMO etiketi. Gerçek ödeme yöntemi etkin değildir.</small></div>
  </div>
  <div class="actions">
-  <button id="uc">🐤 HABIB UC BOT'u aç</button>
-  <button class="secondary" id="steam">🎮 STEAM CODE BOT'u aç</button>
-  <button class="secondary" id="close">Telegram'a dön</button>
+  <button id="ucButton">🐤 HABIB UC BOT'u aç</button>
+  <button class="secondary" id="steamButton">🎮 STEAM CODE BOT'u aç</button>
+  <button class="secondary" id="closeButton">Telegram'a dön</button>
  </div>
- <footer>HABIB COMMUNITY • DEMO BUILD<br>Güvenli kullanım: şifre, doğrulama kodu, kart veya banka bilgisi paylaşma.</footer>
+ <footer id="footer">HABIB COMMUNITY • DEMO BUILD<br>Güvenli kullanım: şifre, doğrulama kodu, kart veya banka bilgisi paylaşma.</footer>
 </main>
 <script>
+const translations = {
+ tr:{welcome:"Hoş geldin! 👋",intro:"PUBG UC ve Steam Cüzdan botlarımızın ortak DEMO merkezi.",demoTitle:"🧪 Yalnızca DEMO",demoText:"Bu uygulama tanıtım ve arayüz denemesi içindir. Gerçek ödeme alınmaz, gerçek UC yüklenmez ve Steam kodu teslim edilmez. Kart veya banka bilgisi girme.",servicesTitle:"🎮 DEMO hizmetleri",ucTitle:"PUBG Mobile UC",ucText:"Paketleri bot üzerinden görüntüle. Gerçek yükleme yoktur.",steamTitle:"Steam Wallet",steamText:"ABD bölgesi demo paketlerini bot üzerinden görüntüle. Gerçek kod yoktur.",langTitle:"Çoklu dil",langText:"Dili bu menüden değiştirebilirsin.",paymentTitle:"Manuel / HABIB COMMUNITY Sanal Ödeme",paymentText:"Yalnızca DEMO etiketi. Gerçek ödeme yöntemi etkin değildir.",ucButton:"🐤 HABIB UC BOT'u aç",steamButton:"🎮 STEAM CODE BOT'u aç",closeButton:"Telegram'a dön",footer:"HABIB COMMUNITY • DEMO BUILD<br>Güvenli kullanım: şifre, doğrulama kodu, kart veya banka bilgisi paylaşma."},
+ en:{welcome:"Welcome! 👋",intro:"The shared DEMO hub for our PUBG UC and Steam Wallet bots.",demoTitle:"🧪 DEMO only",demoText:"This app is for presentation and interface testing only. No real payments, UC top-ups, or Steam code delivery take place. Do not enter card or bank details.",servicesTitle:"🎮 DEMO services",ucTitle:"PUBG Mobile UC",ucText:"View packages through the bot. No real top-ups are available.",steamTitle:"Steam Wallet",steamText:"View US-region demo packages through the bot. No real codes are delivered.",langTitle:"Multiple languages",langText:"Change the language using this menu.",paymentTitle:"Manual / HABIB COMMUNITY Virtual Payment",paymentText:"Display label for DEMO only. No real payment method is active.",ucButton:"🐤 Open HABIB UC BOT",steamButton:"🎮 Open STEAM CODE BOT",closeButton:"Return to Telegram",footer:"HABIB COMMUNITY • DEMO BUILD<br>For safety, never share passwords, verification codes, card or bank details."},
+ ar:{welcome:"مرحباً بك! 👋",intro:"المركز التجريبي المشترك لبوتات PUBG UC وSteam Wallet.",demoTitle:"🧪 الوضع التجريبي فقط",demoText:"هذا التطبيق للعرض واختبار الواجهة فقط. لا توجد مدفوعات حقيقية أو شحن UC أو تسليم رموز Steam. لا تدخل بيانات البطاقة أو البنك.",servicesTitle:"🎮 خدمات تجريبية",ucTitle:"PUBG Mobile UC",ucText:"اعرض الباقات عبر البوت. لا يتوفر شحن حقيقي.",steamTitle:"Steam Wallet",steamText:"اعرض باقات المنطقة الأمريكية التجريبية عبر البوت. لا يتم تسليم رموز حقيقية.",langTitle:"لغات متعددة",langText:"يمكنك تغيير اللغة من هذه القائمة.",paymentTitle:"الدفع اليدوي / الافتراضي من HABIB COMMUNITY",paymentText:"اسم توضيحي للتجربة فقط. لا توجد وسيلة دفع حقيقية مفعّلة.",ucButton:"🐤 افتح بوت HABIB UC",steamButton:"🎮 افتح بوت STEAM CODE",closeButton:"العودة إلى Telegram",footer:"HABIB COMMUNITY • نسخة تجريبية<br>لا تشارك كلمات المرور أو رموز التحقق أو بيانات البطاقة أو البنك."},
+ ku:{welcome:"Bi xêr hatî! 👋",intro:"Navenda DEMO ya hevpar ji bo botên PUBG UC û Steam Wallet.",demoTitle:"🧪 Tenê DEMO",demoText:"Ev sepan tenê ji bo danasîn û ceribandina rûberê ye. Pereyên rastîn nayên wergirtin, UC nayê barkirin û kodên Steam nayên radestkirin. Agahiyên kartê an bankê nenivîse.",servicesTitle:"🎮 Xizmetên DEMO",ucTitle:"PUBG Mobile UC",ucText:"Pakêtan di botê de bibîne. Barkirina rastîn tune ye.",steamTitle:"Steam Wallet",steamText:"Pakêtên demo yên herêma DYA di botê de bibîne. Kodên rastîn nayên şandin.",langTitle:"Zimanên pir",langText:"Tu dikarî zimanê xwe ji vê menuyê biguherînî.",paymentTitle:"Dravdana Destî / Virtual ya HABIB COMMUNITY",paymentText:"Tenê navê DEMO ye. Tu rêbaza dayîna rastîn çalak nîne.",ucButton:"🐤 Bota HABIB UC veke",steamButton:"🎮 Bota STEAM CODE veke",closeButton:"Vegere Telegram",footer:"HABIB COMMUNITY • DEMO BUILD<br>Şîfre, kodên piştrastkirinê, agahiyên kartê an bankê parve neke."}
+};
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
+const params=new URLSearchParams(location.search);
+const select=document.getElementById("language");
+function setLanguage(lang){
+ const t=translations[lang]||translations.tr;
+ document.documentElement.lang=lang;
+ Object.keys(t).forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=t[id];});
+ select.value=lang;
+}
+select.addEventListener("change",()=>setLanguage(select.value));
+setLanguage(translations[params.get("lang")]?params.get("lang"):"tr");
 function openBot(url){if(tg&&typeof tg.openTelegramLink==="function")tg.openTelegramLink(url);else window.location.href=url;}
-document.getElementById("uc").addEventListener("click",()=>openBot("https://t.me/habib_uc_bot"));
-document.getElementById("steam").addEventListener("click",()=>openBot("https://t.me/HABIB_STEAM_KOD_bot"));
-document.getElementById("close").addEventListener("click",()=>{if(tg)tg.close();else history.back();});
+document.getElementById("ucButton").addEventListener("click",()=>openBot("https://t.me/habib_uc_bot"));
+document.getElementById("steamButton").addEventListener("click",()=>openBot("https://t.me/HABIB_STEAM_KOD_bot"));
+document.getElementById("closeButton").addEventListener("click",()=>{if(tg)tg.close();else history.back();});
 </script>
 </body>
 </html>
