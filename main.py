@@ -1247,7 +1247,7 @@ async def start(update, context):
         context.user_data["lang"] = "tr"
         register_user(update.effective_user)
         await update.effective_message.reply_text(
-            '🔵 <a href="https://mail.google.com/mail/?view=cm&amp;to=muhammedhabibcomunity%40gmail.com">HELP</a>\n\n'
+            '🔴 📧 <a href="https://mail.google.com/mail/?view=cm&amp;to=muhammedhabibcomunity%40gmail.com">HELP</a>\n\n'
             "✅ DEMO İŞLEMİ TAMAMLANDI!\n\n"
             "Kart bilgileriniz alınmadı veya kaydedilmedi.\n"
             "Gerçek ödeme alınmadı ve UC yüklemesi yapılmadı.",
@@ -1263,7 +1263,7 @@ async def start(update, context):
     register_user(update.effective_user)
 
     await update.effective_message.reply_text(
-        '🔵 <a href="https://mail.google.com/mail/?view=cm&amp;to=muhammedhabibcomunity%40gmail.com">HELP</a>\n\n' + tr(context, "choose_language"),
+        '🔴 📧 <a href="https://mail.google.com/mail/?view=cm&amp;to=muhammedhabibcomunity%40gmail.com">HELP</a>\n\n' + tr(context, "choose_language"),
         reply_markup=language_keyboard(),
         parse_mode="HTML",
     )
