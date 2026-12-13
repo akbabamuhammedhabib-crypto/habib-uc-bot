@@ -24,9 +24,14 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # AYARLAR
 # =====================================================
 
+# Accept both the current plural setting and the older singular Render key.
+ADMIN_IDS_RAW = (
+    os.getenv("ADMIN_IDS", "").strip()
+    or os.getenv("ADMIN_ID", "").strip()
+)
 ADMIN_IDS = {
     int(x.strip())
-    for x in os.getenv("ADMIN_IDS", "").split(",")
+    for x in ADMIN_IDS_RAW.split(",")
     if x.strip().isdigit()
 }
 
@@ -666,6 +671,14 @@ def main_keyboard(context):
         ],
         [
             InlineKeyboardButton({"en":"🎟 My coupons / Progress","tr":"🎟 Kuponlarım / İlerlemem","ar":"🎟 قسائمي / التقدم","ku":"🎟 Kuponên min / Pêşketin"}.get(context.user_data.get("lang","en"),"🎟 My coupons / Progress"), callback_data="coupon:progress")
+        ],
+        [
+            InlineKeyboardButton(
+                "🛍 HABIB COMMUNITY Mini App",
+                web_app=WebAppInfo(
+                    url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/miniapp.html?source=uc"
+                ),
+            )
         ],
         [
             InlineKeyboardButton(
@@ -1851,8 +1864,10 @@ async def callback_handler(update, context):
         await query.message.reply_text(tr(context, "card_notice"))
         mini_app_keyboard = InlineKeyboardMarkup([[
             InlineKeyboardButton(
-                {"en": "🛒 Open HABIB UC Mini App", "tr": "🛒 HABIB UC Mini App aç", "ar": "🛒 افتح تطبيق HABIB UC", "ku": "🛒 Mini App ya HABIB UC veke"}.get(context.user_data.get("lang", "en"), "🛒 Open HABIB UC Mini App"),
-                url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={context.user_data.get('lang', 'en')}",
+                "🛍 HABIB COMMUNITY Mini App",
+                web_app=WebAppInfo(
+                    url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/miniapp.html?source=uc"
+                ),
             )
         ]])
         if package == "50":
