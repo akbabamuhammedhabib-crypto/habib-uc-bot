@@ -1764,7 +1764,7 @@ async def callback_handler(update, context):
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={lang}"
                 )],
                 [InlineKeyboardButton(
-                    "🧾 Manuel ödeme seçeneği (DEMO)",
+                    tr(context, "manual_payment"),
                     callback_data="payment:manual_demo",
                 )],
                 [InlineKeyboardButton(
