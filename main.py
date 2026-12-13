@@ -119,7 +119,7 @@ TEXTS = {
         "no_orders": "You have no recorded orders yet.",
         "maintenance": "The bot is temporarily under maintenance. Please try again later.",
         "start_again": "Use /start to begin.",
-        "mini_app": tr(context, "mini_app"),
+        "mini_app": "🛍 HABIB COMMUNITY Mini App",
         "sticker_error": "The duck sticker could not be sent.",
     },
     "tr": {
