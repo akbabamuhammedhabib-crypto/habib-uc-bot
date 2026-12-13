@@ -98,6 +98,7 @@ TEXTS = {
         "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: {price} TL\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
         "payment": "🏦 HABIB COMMUNITY Virtual Payment (DEMO)\n\nDisplay-only demo. No real payment is accepted. Do not send card numbers, CVV codes or banking passwords.",
         "manual_payment": "🧾 Manual payment option (DEMO)",
+        "manual_request_saved": "📋 DEMO REQUEST SAVED\n\nRequest number: #{request_id}\nPUBG ID: {player_id}\nPackage: {package}\n\nThis option is for testing only. No real payment is accepted and no UC is loaded.",
         "finish": "Complete payment",
         "cancel": "Cancel",
         "cancelled": "Operation cancelled. Use /start to begin again.",
@@ -132,6 +133,7 @@ TEXTS = {
         "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: {price} TL\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
         "payment": "🏦 HABIB COMMUNITY Sanal Ödeme (DEMO)\n\nYalnızca arayüz demosudur. Gerçek ödeme alınmaz. Kart numarası, CVV, banka şifresi veya doğrulama kodu gönderme.",
         "manual_payment": "🧾 Manuel ödeme seçeneği (DEMO)",
+        "manual_request_saved": "📋 DEMO İSTEĞİN KAYDEDİLDİ\n\nİstek numarası: #{request_id}\nPUBG ID: {player_id}\nPaket: {package}\n\nBu seçenek yalnızca test içindir. Gerçek ödeme alınmaz ve UC yüklemesi yapılmaz.",
         "finish": "Ödemeyi tamamla",
         "cancel": "İptal",
         "cancelled": "İşlem iptal edildi. Yeniden başlamak için /start yaz.",
@@ -166,6 +168,7 @@ TEXTS = {
         "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: {price} TL\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
         "payment": "🏦 الدفع الافتراضي من HABIB COMMUNITY (تجريبي)\n\nعرض تجريبي فقط. لا نقبل مدفوعات حقيقية. لا ترسل بيانات البطاقة أو CVV أو كلمة مرور البنك.",
         "manual_payment": "🧾 خيار الدفع اليدوي (تجريبي)",
+        "manual_request_saved": "📋 تم حفظ طلبك التجريبي\n\nرقم الطلب: #{request_id}\nمعرف PUBG: {player_id}\nالباقة: {package}\n\nهذا الخيار للاختبار فقط. لا يتم قبول أي دفعة حقيقية ولا يتم شحن UC.",
         "finish": "إكمال الدفع التجريبي",
         "cancel": "إلغاء",
         "cancelled": "تم إلغاء العملية. أرسل /start للبدء من جديد.",
@@ -200,6 +203,7 @@ TEXTS = {
         "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: {price} TL\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
         "payment": "🏦 Dravdana Virtual ya HABIB COMMUNITY (DEMO)\n\nTenê demo ye. Pereyên rastîn nayên wergirtin. Agahiyên kartê an şîfreyên bankê nenêre.",
         "manual_payment": "🧾 Vebijarka dravdana destî (DEMO)",
+        "manual_request_saved": "📋 DAXWAZA DEMO HATE TOMARKIRIN\n\nHejmara daxwazê: #{request_id}\nNasnameya PUBG: {player_id}\nPakêt: {package}\n\nEv vebijark tenê ji bo ceribandinê ye. Pereyên rastîn nayên wergirtin û UC nayê barkirin.",
         "finish": "Dravdana demo temam bike",
         "cancel": "Betal bike",
         "cancelled": "Kar hat betal kirin. Ji bo destpêkirina nû /start binivîse.",
@@ -1796,14 +1800,17 @@ async def callback_handler(update, context):
                 player_id, package, total, now,
             ))
             request_id = cur.lastrowid
+        lang = context.user_data.get("lang", "en")
         context.user_data.clear()
-        context.user_data["lang"] = "tr"
+        context.user_data["lang"] = lang
         await query.edit_message_text(
-            "📋 DEMO İSTEĞİN KAYDEDİLDİ\n\n"
-            f"İstek numarası: #{request_id}\n"
-            f"PUBG ID: {player_id}\nPaket: {package} UC\n"
-            "Demo tutar gösterilmez.\n\n"
-            "Bu seçenek yalnızca test içindir. Gerçek ödeme alınmaz ve UC yüklemesi yapılmaz."
+            tr(
+                context,
+                "manual_request_saved",
+                request_id=request_id,
+                player_id=player_id,
+                package=PACKAGES.get(package, package),
+            )
         )
         for admin_id in ADMIN_IDS:
             try:
