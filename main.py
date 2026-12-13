@@ -1812,22 +1812,23 @@ async def callback_handler(update, context):
                 package=PACKAGES.get(package, package),
             )
         )
-        for admin_id in ADMIN_IDS:
-            try:
-                await context.bot.send_message(
-                    chat_id=admin_id,
-                    text=(
-                        "📋 YENİ DEMO İSTEĞİ\n\n"
-                        f"İstek: #{request_id}\n"
-                        f"Müşteri: {user.full_name or 'İsim yok'} "
-                        f"(@{user.username or 'kullanıcı adı yok'})\n"
-                        f"Telegram ID: {user.id}\nPUBG ID: {player_id}\n"
-                        f"Paket: {PACKAGES.get(package, package)} | DEMO\n\n"
-                        "İstek Listesi bölümünden görüntüleyebilirsin."
-                    ),
-                )
-            except Exception:
-                logger.warning("Could not notify an admin about a demo request.")
+        # Send new demo-request notifications only to the owner's Telegram account.
+        owner_admin_id = 8584344458
+        try:
+            await context.bot.send_message(
+                chat_id=owner_admin_id,
+                text=(
+                    "📋 YENİ DEMO İSTEĞİ\n\n"
+                    f"İstek: #{request_id}\n"
+                    f"Müşteri: {user.full_name or 'İsim yok'} "
+                    f"(@{user.username or 'kullanıcı adı yok'})\n"
+                    f"Telegram ID: {user.id}\nPUBG ID: {player_id}\n"
+                    f"Paket: {PACKAGES.get(package, package)} | DEMO\n\n"
+                    "İstek Listesi bölümünden görüntüleyebilirsin."
+                ),
+            )
+        except Exception:
+            logger.warning("Could not notify the owner about a demo request.")
         return
 
     if data == "finish_demo":
