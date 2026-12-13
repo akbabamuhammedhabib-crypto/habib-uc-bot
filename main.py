@@ -59,22 +59,27 @@ except ValueError as exc:
 # Midasbuy Türkiye package options (DEMO display only; no payments or UC delivery).
 PACKAGES = {
     "30": "30 UC",
-    "120": "120 UC (60 + 60 bonus)",
-    "600": "600 UC (300 + 300 bonus)",
-    "1200": "1,200 UC (600 + 600 bonus)",
-    "1800": "1,800 UC (1,500 + 300 bonus)",
-    "3850": "3,850 UC (3,000 + 850 bonus)",
-    "8100": "8,100 UC (6,000 + 2,100 bonus)",
-    "16200": "16,200 UC (12,000 + 4,200 bonus)",
-    "24300": "24,300 UC (18,000 + 6,300 bonus)",
-    "32400": "32,400 UC (24,000 + 8,400 bonus)",
-    "40500": "40,500 UC (30,000 + 10,500 bonus)",
-    "48600": "48,600 UC (36,000 + 12,600 bonus)",
-    "81000": "81,000 UC (60,000 + 21,000 bonus)",
+    "120": "120 UC",
+    "600": "600 UC",
+    "1200": "1,200 UC",
+    "1800": "1,800 UC",
+    "3850": "3,850 UC",
+    "8100": "8,100 UC",
+    "16200": "16,200 UC",
 }
 
-# Demo records have no real price.
-DEFAULT_PRICES = {package: 0.0 for package in PACKAGES}
+# Illustrative DEMO display prices only, based on Midasbuy Türkiye displayed prices less 2%.
+# No real payment or UC delivery is enabled.
+DEFAULT_PRICES = {
+    "30": 22.53,
+    "120": 45.07,
+    "600": 225.39,
+    "1200": 450.79,
+    "1800": 1126.99,
+    "3850": 2253.99,
+    "8100": 4507.99,
+    "16200": 9015.99,
+}
 
 LANGUAGES = {
     "en": "🇺🇸 English",
@@ -91,7 +96,7 @@ TEXTS = {
         "player_id": "Send your PUBG Mobile Player ID (5-20 digits).\nUse /cancel to cancel.",
         "invalid_id": "Please send a Player ID containing 5-20 digits.",
         "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: ${price}\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
-        "payment": "💳 DEMO PAYMENT SCREEN\n\nNo real payments are accepted. Do not send card numbers, CVV codes or banking passwords.",
+        "payment": "🏦 HABIB COMMUNITY Virtual Payment / Manual Payment (DEMO)\n\nDisplay-only demo. No real payment is accepted. Do not send card numbers, CVV codes or banking passwords.",
         "finish": "Complete payment",
         "cancel": "Cancel",
         "cancelled": "Operation cancelled. Use /start to begin again.",
@@ -123,7 +128,7 @@ TEXTS = {
         "player_id": "PUBG Mobile oyuncu ID'ni gönder (5-20 rakam).\nİptal için /cancel yaz.",
         "invalid_id": "Lütfen 5-20 rakamdan oluşan bir PUBG ID gönder.",
         "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: ${price}\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
-        "payment": "💳 DEMO ÖDEME EKRANI\n\nGerçek ödeme alınmaz. Kart numarası, CVV, banka şifresi veya doğrulama kodu gönderme.",
+        "payment": "🏦 HABIB COMMUNITY Sanal Ödeme / Manuel Ödeme (DEMO)\n\nYalnızca arayüz demosudur. Gerçek ödeme alınmaz. Kart numarası, CVV, banka şifresi veya doğrulama kodu gönderme.",
         "finish": "Ödemeyi tamamla",
         "cancel": "İptal",
         "cancelled": "İşlem iptal edildi. Yeniden başlamak için /start yaz.",
@@ -155,7 +160,7 @@ TEXTS = {
         "player_id": "أرسل معرف لاعب PUBG Mobile (من 5 إلى 20 رقماً).\nللإلغاء أرسل /cancel.",
         "invalid_id": "يرجى إرسال معرف مكوّن من 5 إلى 20 رقماً.",
         "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: ${price}\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
-        "payment": "💳 شاشة دفع تجريبية\n\nلا نقبل مدفوعات حقيقية. لا ترسل بيانات البطاقة أو CVV أو كلمة مرور البنك.",
+        "payment": "🏦 الدفع الافتراضي / اليدوي من HABIB COMMUNITY (تجريبي)\n\nعرض تجريبي فقط. لا نقبل مدفوعات حقيقية. لا ترسل بيانات البطاقة أو CVV أو كلمة مرور البنك.",
         "finish": "إكمال الدفع التجريبي",
         "cancel": "إلغاء",
         "cancelled": "تم إلغاء العملية. أرسل /start للبدء من جديد.",
@@ -187,7 +192,7 @@ TEXTS = {
         "player_id": "Nasnameya PUBG Mobile bişîne (5-20 hejmar).\nJi bo betalkirinê /cancel binivîse.",
         "invalid_id": "Ji kerema xwe nasnameyek bi 5 heta 20 hejmaran bişîne.",
         "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: ${price}\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
-        "payment": "💳 EKRANA DEMO\n\nPereyên rastîn nayên wergirtin. Agahiyên kartê an şîfreyên bankê nenêre.",
+        "payment": "🏦 Dravdana Virtual / Destî ya HABIB COMMUNITY (DEMO)\n\nTenê demo ye. Pereyên rastîn nayên wergirtin. Agahiyên kartê an şîfreyên bankê nenêre.",
         "finish": "Dravdana demo temam bike",
         "cancel": "Betal bike",
         "cancelled": "Kar hat betal kirin. Ji bo destpêkirina nû /start binivîse.",
@@ -460,10 +465,13 @@ def set_setting(key, value):
 
 
 def get_price(package):
-    try:
-        return float(get_setting(f"price_{package}", DEFAULT_PRICES[package]))
-    except (ValueError, KeyError):
-        return DEFAULT_PRICES.get(package, 0.0)
+    # Fixed display-only demo prices; ignore older database price settings.
+    return float(DEFAULT_PRICES.get(str(package), 0.0))
+
+
+def format_demo_price(package):
+    value = get_price(package)
+    return f"{value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def register_user(user):
@@ -653,7 +661,7 @@ def main_keyboard(context):
         row = []
         for amount, label in items[i:i + 1]:
             row.append(InlineKeyboardButton(
-                f"🧪 {label}",
+                f"🧪 {label} — {format_demo_price(amount)} TL",
                 callback_data=f"package:{amount}",
             ))
         rows.append(row)
@@ -674,7 +682,7 @@ def main_keyboard(context):
             InlineKeyboardButton(
                 "🛍 HABIB COMMUNITY Mini App",
                 web_app=WebAppInfo(
-                    url="https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/miniapp.html?source=uc"
+                    url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/miniapp.html?source=uc&lang={context.user_data.get('lang', 'tr')}"
                 ),
             )
         ],
@@ -764,7 +772,8 @@ def order_summary_text(context):
         f"{title}\n\n{package_label}: {PACKAGES.get(package, package)}"
         f"\n{id_label}: {player_id}\n{discount_label}: %{percent}"
         f"\n{coupon_label}: {coupon_line}"
-        "\n\nDEMO: Gerçek ödeme veya UC teslimatı yapılmaz."
+        f"\n{total_label}: {format_demo_price(package)} TL"
+        "\n\nDEMO: Bu yalnızca örnek gösterim fiyatıdır. Gerçek ödeme veya UC teslimatı yapılmaz."
     )
 
 
