@@ -56,27 +56,25 @@ try:
 except ValueError as exc:
     raise RuntimeError("Database backup settings must be valid integers.") from exc
 
+# Midasbuy Türkiye package options (DEMO display only; no payments or UC delivery).
 PACKAGES = {
-    "1": "1 UC",
     "30": "30 UC",
-    "60": "60 UC",
-    "325": "325 UC",
-    "660": "660 UC",
-    "1800": "1800 UC",
-    "3850": "3850 UC",
-    "8100": "8100 UC",
+    "120": "120 UC (60 + 60 bonus)",
+    "600": "600 UC (300 + 300 bonus)",
+    "1200": "1,200 UC (600 + 600 bonus)",
+    "1800": "1,800 UC (1,500 + 300 bonus)",
+    "3850": "3,850 UC (3,000 + 850 bonus)",
+    "8100": "8,100 UC (6,000 + 2,100 bonus)",
+    "16200": "16,200 UC (12,000 + 4,200 bonus)",
+    "24300": "24,300 UC (18,000 + 6,300 bonus)",
+    "32400": "32,400 UC (24,000 + 8,400 bonus)",
+    "40500": "40,500 UC (30,000 + 10,500 bonus)",
+    "48600": "48,600 UC (36,000 + 12,600 bonus)",
+    "81000": "81,000 UC (60,000 + 21,000 bonus)",
 }
 
-DEFAULT_PRICES = {
-    "1": 0.00,
-    "30": 0.49,
-    "60": 0.99,
-    "325": 4.99,
-    "660": 9.99,
-    "1800": 24.99,
-    "3850": 49.99,
-    "8100": 99.99,
-}
+# Demo records have no real price.
+DEFAULT_PRICES = {package: 0.0 for package in PACKAGES}
 
 LANGUAGES = {
     "en": "🇺🇸 English",
@@ -655,7 +653,7 @@ def main_keyboard(context):
         row = []
         for amount, label in items[i:i + 2]:
             row.append(InlineKeyboardButton(
-                f"{label} — ${get_price(amount):.2f}",
+                f"🧪 {label}",
                 callback_data=f"package:{amount}",
             ))
         rows.append(row)
@@ -765,7 +763,7 @@ def order_summary_text(context):
     return (
         f"{title}\n\n{package_label}: {PACKAGES.get(package, package)}"
         f"\n{id_label}: {player_id}\n{discount_label}: %{percent}"
-        f"\n{coupon_label}: {coupon_line}\n{total_label}: ${final:.2f}"
+        f"\n{coupon_label}: {coupon_line}"
         "\n\nDEMO: Gerçek ödeme veya UC teslimatı yapılmaz."
     )
 
@@ -820,7 +818,7 @@ async def show_admin_orders(query, period="all"):
         ).fetchone()[0]
 
     lines = [
-        f"#{r[0]} | {r[5]} UC | ${r[6]:.2f}\n"
+        f"#{r[0]} | {r[5]} UC | DEMO\n"
         f"👤 {r[1]} (@{r[2] or 'yok'})\n"
         f"🆔 Telegram: {r[3]} | PUBG: {r[4]}\n"
         f"Durum: {r[7]}\nTarih: {r[8][:16].replace('T', ' ')}"
@@ -895,8 +893,8 @@ async def show_admin_stats(query, period="all"):
         f"🪙 Demo UC toplamı: {int(uc or 0):,}\n"
         f"🏆 En popüler paket: {popular_text}\n"
         f"🎟 Kullanılan kupon: {coupon_uses}\n"
-        f"💸 Uygulanan demo indirim: ${discounts:.2f}\n"
-        f"💵 İndirim sonrası demo toplam: ${float(demo_total or 0):.2f}\n"
+        "🧪 Demo indirim tutarı gösterilmez.\n"
+        "🧪 Demo toplamı gösterilmez.\n"
         f"💬 Açık destek talebi: {tickets}\n\n"
         "⚠️ Bunlar yalnızca demo kayıtlarıdır; gerçek satış, tahsilat veya gelir değildir.",
         reply_markup=keyboard,
@@ -940,7 +938,7 @@ async def show_admin_customer(query, context, customer_id):
         f"Telegram ID: {user[0]}\nKayıt: {user[3][:10] if user[3] else 'Bilinmiyor'}\n\n"
         f"📦 Toplam demo sipariş: {stats[0]}\n"
         f"🪙 Demo UC toplamı: {stats[2]:,}\n"
-        f"💵 Demo sipariş değeri: ${stats[1]:.2f}\n"
+        "🧪 Demo sipariş değeri gösterilmez.\n"
         f"Son sipariş: {stats[3][:16].replace('T', ' ') if stats[3] else 'Yok'}\n\n"
         "🎟 KAZANILAN KUPONLAR\n" + coupon_text
         + "\n\nNot: Sipariş tutarları demo değeridir; gerçek gelir değildir.",
@@ -992,7 +990,7 @@ async def show_admin_section(query, context, section):
             lines.append(
                 f"#{request_id} — {shown_name} ({shown_username})\n"
                 f"Telegram ID: {telegram_id}\nPUBG ID: {player_id}\n"
-                f"Paket: {package} UC | Demo tutar: ${price:.2f}\n"
+                f"Paket: {PACKAGES.get(package, package)} | DEMO\n"
                 f"Tarih: {created_at[:16].replace('T', ' ')}"
             )
             buttons.append([InlineKeyboardButton(
@@ -1591,9 +1589,6 @@ async def callback_handler(update, context):
         return
 
     if data == "coupon:enter":
-        if context.user_data.get("package") == "50":
-            await query.answer("Şaka demo paketinde kupon kullanılamaz.", show_alert=True)
-            return
         if not context.user_data.get("package") or not context.user_data.get("player_id"):
             await query.edit_message_text("Önce paketini ve PUBG ID'ni seç.")
             return
@@ -1642,7 +1637,7 @@ async def callback_handler(update, context):
             body = tr(context, "no_orders")
         else:
             body = "\n\n".join(
-                f"#{r[0]} — {r[1]} UC — ${r[2]:.2f}\n"
+                f"#{r[0]} — {r[1]} UC — DEMO\n"
                 f"PUBG ID: {r[3]}\n"
                 f"Durum: {r[4]}\n"
                 f"Tarih: {r[5][:19]}"
@@ -1688,7 +1683,7 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES[amount]}\n"
-            f"${get_price(amount):.2f}\n"
+            "🧪 DEMO ONLY\n"
             + ("\nHangi salak bedava 50 UC verir ki? 😅\n\nDEMO: Gerçek UC yüklemesi yapılmaz.\n" if amount == "50" else "\n")
             + f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
@@ -1711,7 +1706,7 @@ async def callback_handler(update, context):
         await query.edit_message_text(
             f"{tr(context, 'terms_title')}\n\n"
             f"{PACKAGES.get(package, '')}\n"
-            f"${get_price(package):.2f}\n\n"
+            "🧪 DEMO ONLY\n\n"
             f"{tr(context, 'terms_intro')}",
             reply_markup=terms_keyboard(context),
         )
@@ -1753,7 +1748,7 @@ async def callback_handler(update, context):
             return
 
         coupon = context.user_data.get("coupon")
-        discount = int(coupon["percent"]) if coupon and package != "50" else 0
+        discount = int(coupon["percent"]) if coupon else 0
         total = round(get_price(package) * (100 - discount) / 100, 2)
         lang = context.user_data.get("lang", "en")
         total_labels = {
@@ -1765,7 +1760,7 @@ async def callback_handler(update, context):
         total_label = total_labels.get(lang, total_labels["en"])
         payment_text = (
             tr(context, "payment") + "\n\n"
-            + total_label + ": $" + format(total, ".2f") + "\n\n"
+            + "🧪 DEMO ONLY — no payment is collected and no UC is delivered.\n\n"
             + local_payment_notice(context)
         )
         await query.edit_message_text(
@@ -1814,7 +1809,7 @@ async def callback_handler(update, context):
             "📋 DEMO İSTEĞİN KAYDEDİLDİ\n\n"
             f"İstek numarası: #{request_id}\n"
             f"PUBG ID: {player_id}\nPaket: {package} UC\n"
-            f"Demo tutar: ${total:.2f}\n\n"
+            "Demo tutar gösterilmez.\n\n"
             "Bu seçenek yalnızca test içindir. Gerçek ödeme alınmaz ve UC yüklemesi yapılmaz."
         )
         for admin_id in ADMIN_IDS:
@@ -1827,7 +1822,7 @@ async def callback_handler(update, context):
                         f"Müşteri: {user.full_name or 'İsim yok'} "
                         f"(@{user.username or 'kullanıcı adı yok'})\n"
                         f"Telegram ID: {user.id}\nPUBG ID: {player_id}\n"
-                        f"Paket: {package} UC | Demo tutar: ${total:.2f}\n\n"
+                        f"Paket: {PACKAGES.get(package, package)} | DEMO\n\n"
                         "İstek Listesi bölümünden görüntüleyebilirsin."
                     ),
                 )
@@ -1847,8 +1842,8 @@ async def callback_handler(update, context):
         try:
             order_id, final_price, rewards = save_order(
                 query.from_user, player_id, package,
-                coupon_code=coupon["code"] if coupon and package != "50" else None,
-                discount_percent=coupon["percent"] if coupon and package != "50" else 0,
+                coupon_code=coupon["code"] if coupon else None,
+                discount_percent=coupon["percent"] if coupon else 0,
             )
         except ValueError as exc:
             context.user_data.pop("coupon", None)
@@ -1870,17 +1865,17 @@ async def callback_handler(update, context):
                 ),
             )
         ]])
-        if package == "50":
+        if False:
             await query.edit_message_text(
                 "🎭 ŞAKA DEMOSU TAMAMLANDI!\n\n"
-                "50 UC paketi $0.00 olarak denendi. 😄\n"
+                "Bu paket yalnızca DEMO içindir.\n"
                 "Bu yalnızca testtir; gerçek UC gönderilmedi ve ödeme alınmadı.",
                 reply_markup=mini_app_keyboard,
             )
         else:
             await query.edit_message_text(
                 tr(context, "demo_done", order_id=order_id)
-                + f"\nDemo toplamı: ${final_price:.2f}",
+                + "\nDemo toplamı gösterilmez.",
                 reply_markup=mini_app_keyboard,
             )
         for code, percent, milestone in rewards:
