@@ -96,7 +96,8 @@ TEXTS = {
         "player_id": "Send your PUBG Mobile Player ID (5-20 digits).\nUse /cancel to cancel.",
         "invalid_id": "Please send a Player ID containing 5-20 digits.",
         "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: ${price}\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
-        "payment": "🏦 HABIB COMMUNITY Virtual Payment / Manual Payment (DEMO)\n\nDisplay-only demo. No real payment is accepted. Do not send card numbers, CVV codes or banking passwords.",
+        "payment": "🏦 HABIB COMMUNITY Virtual Payment (DEMO)\n\nDisplay-only demo. No real payment is accepted. Do not send card numbers, CVV codes or banking passwords.",
+        "manual_payment": "🧾 Manual payment option (DEMO)",
         "finish": "Complete payment",
         "cancel": "Cancel",
         "cancelled": "Operation cancelled. Use /start to begin again.",
@@ -129,7 +130,8 @@ TEXTS = {
         "player_id": "PUBG Mobile oyuncu ID'ni gönder (5-20 rakam).\nİptal için /cancel yaz.",
         "invalid_id": "Lütfen 5-20 rakamdan oluşan bir PUBG ID gönder.",
         "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: ${price}\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
-        "payment": "🏦 HABIB COMMUNITY Sanal Ödeme / Manuel Ödeme (DEMO)\n\nYalnızca arayüz demosudur. Gerçek ödeme alınmaz. Kart numarası, CVV, banka şifresi veya doğrulama kodu gönderme.",
+        "payment": "🏦 HABIB COMMUNITY Sanal Ödeme (DEMO)\n\nYalnızca arayüz demosudur. Gerçek ödeme alınmaz. Kart numarası, CVV, banka şifresi veya doğrulama kodu gönderme.",
+        "manual_payment": tr(context, "manual_payment"),
         "finish": "Ödemeyi tamamla",
         "cancel": "İptal",
         "cancelled": "İşlem iptal edildi. Yeniden başlamak için /start yaz.",
@@ -162,7 +164,8 @@ TEXTS = {
         "player_id": "أرسل معرف لاعب PUBG Mobile (من 5 إلى 20 رقماً).\nللإلغاء أرسل /cancel.",
         "invalid_id": "يرجى إرسال معرف مكوّن من 5 إلى 20 رقماً.",
         "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: ${price}\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
-        "payment": "🏦 الدفع الافتراضي / اليدوي من HABIB COMMUNITY (تجريبي)\n\nعرض تجريبي فقط. لا نقبل مدفوعات حقيقية. لا ترسل بيانات البطاقة أو CVV أو كلمة مرور البنك.",
+        "payment": "🏦 الدفع الافتراضي من HABIB COMMUNITY (تجريبي)\n\nعرض تجريبي فقط. لا نقبل مدفوعات حقيقية. لا ترسل بيانات البطاقة أو CVV أو كلمة مرور البنك.",
+        "manual_payment": "🧾 خيار الدفع اليدوي (تجريبي)",
         "finish": "إكمال الدفع التجريبي",
         "cancel": "إلغاء",
         "cancelled": "تم إلغاء العملية. أرسل /start للبدء من جديد.",
@@ -195,7 +198,8 @@ TEXTS = {
         "player_id": "Nasnameya PUBG Mobile bişîne (5-20 hejmar).\nJi bo betalkirinê /cancel binivîse.",
         "invalid_id": "Ji kerema xwe nasnameyek bi 5 heta 20 hejmaran bişîne.",
         "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: ${price}\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
-        "payment": "🏦 Dravdana Virtual / Destî ya HABIB COMMUNITY (DEMO)\n\nTenê demo ye. Pereyên rastîn nayên wergirtin. Agahiyên kartê an şîfreyên bankê nenêre.",
+        "payment": "🏦 Dravdana Virtual ya HABIB COMMUNITY (DEMO)\n\nTenê demo ye. Pereyên rastîn nayên wergirtin. Agahiyên kartê an şîfreyên bankê nenêre.",
+        "manual_payment": "🧾 Vebijarka dravdana destî (DEMO)",
         "finish": "Dravdana demo temam bike",
         "cancel": "Betal bike",
         "cancelled": "Kar hat betal kirin. Ji bo destpêkirina nû /start binivîse.",
@@ -1750,7 +1754,6 @@ async def callback_handler(update, context):
         total_label = total_labels.get(lang, total_labels["en"])
         payment_text = (
             tr(context, "payment") + "\n\n"
-            + "🧪 DEMO ONLY — no payment is collected and no UC is delivered.\n\n"
             + local_payment_notice(context)
         )
         await query.edit_message_text(
