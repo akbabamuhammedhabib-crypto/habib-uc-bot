@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>HABIB COMMUNITY</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--panel2:#1d2a40;--text:#f8fafc;--muted:#a8b5c8;--line:#2b3b54;--accent:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#203451 0,#0b1220 52%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:22px 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:auto}.brand{font-size:12px;letter-spacing:3px;font-weight:800;color:#93c5fd}.hero{padding:18px 0 22px}.hero h1{font-size:29px;line-height:1.12;margin:8px 0}.hero p,.muted{color:var(--muted);line-height:1.5;font-size:14px}
+.notice{border:1px solid #80652a;background:#332914;color:#f8dfa0;padding:13px;border-radius:14px;font-size:13px;line-height:1.45;margin:8px 0 20px}
+.section-title{font-size:17px;margin:22px 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:15px;min-height:112px}.tile .emoji{font-size:24px}.tile b{display:block;margin:8px 0 4px}.tile small{color:var(--muted);line-height:1.35}
+.actions{display:grid;gap:10px;margin-top:18px}button{border:0;border-radius:13px;padding:15px 16px;font-weight:750;font-size:15px;color:#081321;background:#93c5fd;width:100%}button.secondary{background:#26364e;color:var(--text);border:1px solid #40536e}
+footer{text-align:center;color:#8191a8;font-size:12px;margin-top:24px;line-height:1.5}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.hero h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="brand">HABIB COMMUNITY</div>
+ <section class="hero">
+  <h1>Hoş geldin! 👋</h1>
+  <p>PUBG UC ve Steam Cüzdan botlarımızın ortak DEMO merkezi.</p>
+ </section>
+ <div class="notice"><b>🧪 Yalnızca DEMO</b><br>Bu uygulama tanıtım ve arayüz denemesi içindir. Gerçek ödeme alınmaz, gerçek UC yüklenmez ve Steam kodu teslim edilmez. Kart veya banka bilgisi girme.</div>
+ <h2 class="section-title">🎮 DEMO hizmetleri</h2>
+ <div class="grid">
+  <div class="tile"><span class="emoji">🐤</span><b>PUBG Mobile UC</b><small>Paketleri bot üzerinden görüntüle. Gerçek yükleme yoktur.</small></div>
+  <div class="tile"><span class="emoji">🎮</span><b>Steam Wallet</b><small>ABD bölgesi demo paketlerini bot üzerinden görüntüle. Gerçek kod yoktur.</small></div>
+  <div class="tile"><span class="emoji">🌍</span><b>Çoklu dil</b><small>Botların dil seçenekleri üzerinden devam edebilirsin.</small></div>
+  <div class="tile"><span class="emoji">❓</span><b>Destek</b><small>Yardım için bot içindeki destek bölümünü kullan.</small></div>
+ </div>
+ <div class="actions">
+  <button id="uc">🐤 HABIB UC BOT'u aç</button>
+  <button class="secondary" id="steam">🎮 STEAM CODE BOT'u aç</button>
+  <button class="secondary" id="close">Telegram'a dön</button>
+ </div>
+ <footer>HABIB COMMUNITY • DEMO BUILD<br>Güvenli kullanım: şifre, doğrulama kodu, kart veya banka bilgisi paylaşma.</footer>
+</main>
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand();}
+function openBot(url){if(tg&&typeof tg.openTelegramLink==="function")tg.openTelegramLink(url);else window.location.href=url;}
+document.getElementById("uc").addEventListener("click",()=>openBot("https://t.me/habib_uc_bot"));
+document.getElementById("steam").addEventListener("click",()=>openBot("https://t.me/HABIB_STEAM_KOD_bot"));
+document.getElementById("close").addEventListener("click",()=>{if(tg)tg.close();else history.back();});
+</script>
+</body>
+</html>
