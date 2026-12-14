@@ -1852,19 +1852,54 @@ async def callback_handler(update, context):
                 package=PACKAGES.get(package, package),
             )
         )
-        # Send new demo-request notifications only to the owner's Telegram account.
+        # Notify only the owner; use the language selected by the customer.
         owner_admin_id = 8584344458
+        request_lang = context.user_data.get("lang", "en")
+        admin_notice_templates = {
+            "tr": (
+                "📋 YENİ DEMO İSTEĞİ\\n\\nİstek: #{request_id}\\n"
+                "Müşteri: {customer} (@{username})\\nTelegram ID: {telegram_id}\\n"
+                "PUBG ID: {player_id}\\nPaket: {package} | DEMO\\n\\n"
+                "İstek Listesi bölümünden görüntüleyebilirsin."
+            ),
+            "en": (
+                "📋 NEW DEMO REQUEST\\n\\nRequest: #{request_id}\\n"
+                "Customer: {customer} (@{username})\\nTelegram ID: {telegram_id}\\n"
+                "PUBG ID: {player_id}\\nPackage: {package} | DEMO\\n\\n"
+                "You can view it in the Request List section."
+            ),
+            "ru": (
+                "📋 НОВАЯ ДЕМО-ЗАЯВКА\\n\\nЗаявка: #{request_id}\\n"
+                "Клиент: {customer} (@{username})\\nTelegram ID: {telegram_id}\\n"
+                "ID PUBG: {player_id}\\nПакет: {package} | ДЕМО\\n\\n"
+                "Заявку можно посмотреть в разделе «Список заявок»."
+            ),
+            "ar": (
+                "📋 طلب تجريبي جديد\\n\\nرقم الطلب: #{request_id}\\n"
+                "العميل: {customer} (@{username})\\nمعرّف تيليجرام: {telegram_id}\\n"
+                "معرّف PUBG: {player_id}\\nالباقة: {package} | تجريبي\\n\\n"
+                "يمكنك عرض الطلب في قسم قائمة الطلبات."
+            ),
+            "ku": (
+                "📋 DAWAZA DEMO YA NÛ\\n\\nDaxwaz: #{request_id}\\n"
+                "Mişterî: {customer} (@{username})\\nNasnameya Telegram: {telegram_id}\\n"
+                "Nasnameya PUBG: {player_id}\\nPakêt: {package} | DEMO\\n\\n"
+                "Tu dikarî wê di beşa Lîsteya Daxwazan de bibînî."
+            ),
+        }
+        notice_template = admin_notice_templates.get(
+            request_lang, admin_notice_templates["en"]
+        )
         try:
             await context.bot.send_message(
                 chat_id=owner_admin_id,
-                text=(
-                    "📋 YENİ DEMO İSTEĞİ\n\n"
-                    f"İstek: #{request_id}\n"
-                    f"Müşteri: {user.full_name or 'İsim yok'} "
-                    f"(@{user.username or 'kullanıcı adı yok'})\n"
-                    f"Telegram ID: {user.id}\nPUBG ID: {player_id}\n"
-                    f"Paket: {PACKAGES.get(package, package)} | DEMO\n\n"
-                    "İstek Listesi bölümünden görüntüleyebilirsin."
+                text=notice_template.format(
+                    request_id=request_id,
+                    customer=user.full_name or "—",
+                    username=user.username or "—",
+                    telegram_id=user.id,
+                    player_id=player_id,
+                    package=PACKAGES.get(package, package),
                 ),
             )
         except Exception:
