@@ -86,6 +86,7 @@ LANGUAGES = {
     "ar": "🇸🇦 العربية",
     "tr": "🇹🇷 Türkçe",
     "ku": "☀️ Kurdî",
+    "ru": "🇷🇺 Русский",
 }
 
 TEXTS = {
@@ -194,6 +195,41 @@ TEXTS = {
         "mini_app": "💛 تطبيق HABIB COMMUNITY",
         "sticker_error": "تعذر إرسال ملصق البطة.",
     },
+    "ru": {
+        "choose_language": "🌍 Выберите язык:",
+        "welcome": "💛 HABIB UC BOT\\n\\nДобро пожаловать! Выберите пакет UC.\\n\\nДЕМО-РЕЖИМ: реальные платежи и зачисление UC не выполняются.",
+        "packages": "Выберите пакет UC:",
+        "player_id": "Отправьте ваш игровой ID PUBG Mobile (от 5 до 20 цифр).\\nДля отмены отправьте /cancel.",
+        "invalid_id": "Отправьте игровой ID, состоящий из 5–20 цифр.",
+        "order": "📋 ДЕТАЛИ ЗАКАЗА\\n\\nПакет: {package}\\nЦена: ${price}\\nID PUBG: {player_id}\\nСкидка: 0%\\n\\nМожно перейти к демонстрационному экрану оплаты.",
+        "payment": "🏦 Виртуальная оплата HABIB COMMUNITY (ДЕМО)\\n\\nЭто только демонстрация интерфейса. Реальная оплата не принимается. Не отправляйте номера карт, CVV, пароли от банка или коды подтверждения.",
+        "manual_payment": "🧾 Ручной способ оплаты (ДЕМО)",
+        "manual_request_saved": "📋 ДЕМО-ЗАЯВКА СОХРАНЕНА\\n\\nНомер заявки: #{request_id}\\nID PUBG: {player_id}\\nПакет: {package}\\n\\nЭта функция предназначена только для тестирования. Реальная оплата не принимается, UC не начисляется.",
+        "finish": "Завершить демонстрацию",
+        "cancel": "Отмена",
+        "cancelled": "Операция отменена. Отправьте /start, чтобы начать заново.",
+        "demo_done": "Демонстрация завершена. Реальная оплата и зачисление UC не выполнялись. Демо-заказ №{order_id} сохранён.",
+        "card_notice": "Данные банковской карты не собирались и не сохранялись.",
+        "terms_title": "📜 HABIB UC — УСЛОВИЯ И ПОЛОЖЕНИЯ",
+        "terms_intro": "Перед продолжением ознакомьтесь с условиями.",
+        "view_terms": "📄 Посмотреть условия",
+        "agree": "☐ Я принимаю условия",
+        "agreed": "☑ Я принимаю условия",
+        "continue": "Продолжить",
+        "terms": "📜 УСЛОВИЯ И ПОЛОЖЕНИЯ\\n\\n1. Правильный ID PUBG: пользователь отвечает за правильность указанного игрового ID.\\n\\n2. Зачисление UC: в этой демо-версии зачисление UC недоступно.\\n\\n3. Возврат средств: применяются действующие нормы законодательства о защите прав потребителей.\\n\\n4. Безопасность платежей: никогда не сообщайте номера карт, CVV, банковские пароли или коды подтверждения.\\n\\nВНИМАНИЕ: HABIB UC работает в ДЕМО-режиме. Реальные платежи и пополнение UC недоступны.",
+        "terms_required": "Сначала примите условия и положения.",
+        "change_language": "🌍 Изменить язык",
+        "back": "⬅️ Назад",
+        "my_orders": "📜 Мои заказы",
+        "support": "❓ Помощь / Поддержка",
+        "support_prompt": "❓ ПОМОЩЬ / ПОДДЕРЖКА\\n\\nЭлектронная почта: muhammedhabibcomunity@gmail.com\\nВы также можете отправить сообщение в поддержку здесь. Не отправляйте данные карты, пароли или коды подтверждения.",
+        "support_sent": "Ваше сообщение получено. Номер обращения: #{ticket_id}.",
+        "no_orders": "У вас пока нет сохранённых заказов.",
+        "maintenance": "Бот временно находится на техническом обслуживании. Попробуйте позже.",
+        "start_again": "Отправьте /start, чтобы начать.",
+        "mini_app": "💛 Мини-приложение HABIB COMMUNITY",
+        "sticker_error": "Не удалось отправить стикер с утёнком.",
+    },
     "ku": {
         "choose_language": "🌍 Zimanê xwe hilbijêre:",
         "welcome": "💛 HABIB UC BOT\n\nBi xêr hatî! Ji kerema xwe pakêtek UC hilbijêre.\n\nMODA DEMO: Dayîna rastîn an radestkirina UC tune ye.",
@@ -237,6 +273,7 @@ def local_payment_notice(context):
         "tr": "Bu yalnızca tasarım demosudur. Kart bilgisi girme. Kart bilgisi alınmaz veya saklanmaz. Gerçek ödeme ya da UC teslimatı yapılmaz.",
         "ar": "هذا عرض تصميم فقط. لا تدخل بيانات البطاقة. لا يتم جمع بيانات البطاقة أو تخزينها. لا توجد مدفوعات حقيقية أو تسليم UC.",
         "ku": "Ev tenê demo ya sêwirandinê ye. Agahiyên kartê nenivîse. Agahiyên kartê nayên wergirtin an tomarkirin. Dayîna rastîn an radestkirina UC tune ye.",
+        "ru": "Это только демонстрация интерфейса. Не вводите данные карты. Данные карты не собираются и не сохраняются. Реальная оплата и зачисление UC не выполняются.",
     }
     return notices.get(context.user_data.get("lang", "en"), notices["en"])
 
@@ -662,6 +699,7 @@ def language_keyboard():
             InlineKeyboardButton("🇹🇷 Türkçe", callback_data="language:tr"),
             InlineKeyboardButton("☀️ Kurdî", callback_data="language:ku"),
         ],
+        [InlineKeyboardButton("🇷🇺 Русский", callback_data="language:ru")],
     ])
 
 
@@ -688,7 +726,7 @@ def main_keyboard(context):
             ),
         ],
         [
-            InlineKeyboardButton({"en":"🎟 My coupons / Progress","tr":"🎟 Kuponlarım / İlerlemem","ar":"🎟 قسائمي / التقدم","ku":"🎟 Kuponên min / Pêşketin"}.get(context.user_data.get("lang","en"),"🎟 My coupons / Progress"), callback_data="coupon:progress")
+            InlineKeyboardButton({"en":"🎟 My coupons / Progress","tr":"🎟 Kuponlarım / İlerlemem","ar":"🎟 قسائمي / التقدم","ku":"🎟 Kuponên min / Pêşketin","ru":"🎟 Мои купоны / Прогресс"}.get(context.user_data.get("lang","en"),"🎟 My coupons / Progress"), callback_data="coupon:progress")
         ],
         [
             InlineKeyboardButton(
@@ -777,6 +815,7 @@ def order_summary_text(context):
         "en": ("📋 ORDER SUMMARY", "Package", "PUBG ID", "Discount", "Coupon", "Total"),
         "ar": ("📋 ملخص الطلب", "الباقة", "معرف PUBG", "الخصم", "القسيمة", "الإجمالي"),
         "ku": ("📋 KURTEYA SIPARÎŞÊ", "Pakêt", "Nasnameya PUBG", "Daxistin", "Kupon", "Tevahî"),
+        "ru": ("📋 ДЕТАЛИ ЗАКАЗА", "Пакет", "ID PUBG", "Скидка", "Купон", "Итого"),
     }
     title, package_label, id_label, discount_label, coupon_label, total_label = labels.get(lang, labels["en"])
     coupon_line = coupon["code"] if coupon else ("Yok" if lang == "tr" else "None")
@@ -792,9 +831,9 @@ def order_summary_text(context):
 def order_summary_keyboard(context):
     rows = []
     if context.user_data.get("package") != "50":
-        rows.append([InlineKeyboardButton({"en":"🎟 Enter coupon code","tr":"🎟 Kupon kodu gir","ar":"🎟 أدخل رمز القسيمة","ku":"🎟 Koda kuponê binivîse"}.get(context.user_data.get("lang","en"),"🎟 Enter coupon code"), callback_data="coupon:enter")])
+        rows.append([InlineKeyboardButton({"en":"🎟 Enter coupon code","tr":"🎟 Kupon kodu gir","ar":"🎟 أدخل رمز القسيمة","ku":"🎟 Koda kuponê binivîse","ru":"🎟 Ввести купон"}.get(context.user_data.get("lang","en"),"🎟 Enter coupon code"), callback_data="coupon:enter")])
     if context.user_data.get("coupon"):
-        rows.append([InlineKeyboardButton({"en":"❌ Remove coupon","tr":"❌ Kuponu kaldır","ar":"❌ إزالة القسيمة","ku":"❌ Kuponê rake"}.get(context.user_data.get("lang","en"),"❌ Remove coupon"), callback_data="coupon:remove")])
+        rows.append([InlineKeyboardButton({"en":"❌ Remove coupon","tr":"❌ Kuponu kaldır","ar":"❌ إزالة القسيمة","ku":"❌ Kuponê rake","ru":"❌ Удалить купон"}.get(context.user_data.get("lang","en"),"❌ Remove coupon"), callback_data="coupon:remove")])
     rows.append([InlineKeyboardButton(tr(context, "payment"), callback_data="payment")])
     rows.append([InlineKeyboardButton(tr(context, "cancel"), callback_data="cancel")])
     return InlineKeyboardMarkup(rows)
@@ -1754,6 +1793,7 @@ async def callback_handler(update, context):
             "tr": "Sipariş toplamı",
             "ar": "إجمالي الطلب",
             "ku": "Tevahî",
+            "ru": "Итого к оплате",
         }
         total_label = total_labels.get(lang, total_labels["en"])
         payment_text = (
