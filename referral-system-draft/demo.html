@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HABIB COMMUNITY — Referral Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1118;--panel:#171f2b;--muted:#a9b5c6;--line:#2b394b;--accent:#58d68d;--blue:#78aaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:15px/1.5 system-ui,Arial}
+main{max-width:960px;margin:28px auto;padding:0 16px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:24px;margin:0}.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid #8b6326;color:#ffd27a;border-radius:99px;padding:4px 10px;font-size:12px}
+nav{display:flex;gap:8px;margin:22px 0;flex-wrap:wrap}button{background:#26364b;color:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer}button.active{background:#285b45;border-color:#3b9d6a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}.metric{font-size:28px;font-weight:750}.green{color:var(--accent)}.code{font-size:22px;letter-spacing:1px;color:var(--accent);font-weight:700}
+input,select{background:#0e1520;color:#fff;border:1px solid var(--line);padding:11px;border-radius:9px;width:100%;margin:6px 0 12px}
+label{display:block;color:var(--muted);font-size:13px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.hidden{display:none}
+@media(max-width:520px){h1{font-size:20px}td,th{font-size:13px;padding:8px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>HABIB COMMUNITY</h1><div class="muted">Referral & Commission — Demo Panel</div></div><span class="tag">DEMO · NOT CONNECTED TO LIVE BOTS</span></div>
+<nav><button class="active" data-tab="partner">Komisyoncu paneli</button><button data-tab="admin">Yönetici önizlemesi</button><button data-tab="terms">Kurallar</button><button id="lang">EN</button></nav>
+<section id="partner">
+<div class="grid">
+<div class="card"><div class="muted">Yönlendirilen müşteri</div><div class="metric">25</div></div>
+<div class="card"><div class="muted">Tamamlanan demo sipariş</div><div class="metric">12</div></div>
+<div class="card"><div class="muted">Bekleyen komisyon</div><div class="metric">3.50$</div></div>
+<div class="card"><div class="muted">Onaylı demo komisyon</div><div class="metric green">8.50$</div></div>
+</div>
+<div class="card"><h2>Kişisel referans kodların</h2><p class="muted">Kodlar örnektir; gerçek bot bağlantısı oluşturmaz.</p><div>UC Bot <div class="code">HD-ALI25-UC</div></div><p>Steam Bot <div class="code">HD-ALI25-ST</div></p><button onclick="copyDemo('HD-ALI25-UC')">UC kodunu kopyala</button> <button onclick="copyDemo('HD-ALI25-ST')">Steam kodunu kopyala</button></div>
+<div class="card"><h2>Komisyon geçmişi</h2><table><thead><tr><th>Sipariş</th><th>Ürün</th><th>Durum</th><th>Komisyon</th></tr></thead><tbody><tr><td>#DEMO-104</td><td>600 UC</td><td>Onay bekliyor</td><td>0.20$</td></tr><tr><td>#DEMO-103</td><td>10$ Steam</td><td>Onaylandı</td><td>0.50$</td></tr></tbody></table></div>
+</section>
+<section id="admin" class="hidden">
+<div class="card"><h2>Başvuru inceleme</h2><p>Örnek başvuru · Telegram ID: 000000000 · Durum: İnceleniyor</p><button disabled>Demo: Onayla</button> <button disabled>Demo: Reddet</button><p class="muted">Gerçek kullanıcı işlemleri ve yetkili admin oturumu bağlı değildir.</p></div>
+<div class="card"><h2>Komisyon ayarları</h2><label>Net kâr üzerinden komisyon oranı (%)</label><input type="number" min="0" max="100" value="10" disabled><label>Minimum net kâr şartı</label><input value="Yok — pozitif net kâr varsa hesaplanır" disabled><label>Minimum UC siparişi</label><input value="300 UC (öneri; kesinleştirilecek)" disabled></div>
+<div class="card"><h2>Kasa odası — güvenlik</h2><p>Katılımcı yalnızca kendi bakiyesini görebilir. Yönetici tüm kayıtları görür. Tek kullanımlık talep kodu yalnızca başvuru referansıdır; banka PIN'i veya kart şifresi değildir.</p></div>
+</section>
+<section id="terms" class="hidden"><div class="card"><h2>Demo kampanya koşulları</h2><ul><li>Her sipariş tek bir komisyoncuya bağlanır.</li><li>İptal/iade edilen sipariş komisyon kazandırmaz.</li><li>Komisyon, doğrulanmış net kâr üzerinden hesaplanır.</li><li>Profil fotoğrafı zorunlu değildir; Telegram ID yeterlidir.</li><li>Gerçek ödeme, banka ve Stars entegrasyonu bu demoda kapalıdır.</li></ul></div></section>
+<p class="muted" id="notice" aria-live="polite">Bu yalnızca arayüz önizlemesidir. Gerçek sipariş, kullanıcı verisi veya ödeme işlemi yapmaz.</p>
+</main>
+<script>
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');['partner','admin','terms'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab))}));
+function copyDemo(v){document.getElementById('notice').textContent='Demo kodu: '+v+' (gerçek bağlantı değil).';}
+document.getElementById('lang').addEventListener('click',e=>{e.target.textContent=e.target.textContent==='EN'?'TR':'EN';document.getElementById('notice').textContent='Dil düğmesi arayüz demosudur; tam çeviri henüz eklenmedi.';});
+</script></body></html>
