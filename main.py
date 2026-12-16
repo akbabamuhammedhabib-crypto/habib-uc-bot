@@ -326,6 +326,72 @@ def community_post(path, payload):
     except Exception as exc:
         logger.warning("Community integration event failed: %s", type(exc).__name__)
 
+
+def migrate_legacy_sqlite():
+    """Copy existing SQLite rows to Neon archive; idempotent and non-destructive."""
+    if not COMMUNITY_API_URL or not INTEGRATION_API_KEY:
+        logger.warning
+        log_fn("Legacy migration skipped: community API credentials are missing.")
+        return
+    if not os.path.isfile(DATABASE_PATH):
+        return
+    connection = sqlite3.connect(DATABASE_PATH)
+    connection.row_factory = sqlite3.Row
+    migrated = 0
+    try:
+        tables = connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        ).fetchall()
+        for table_row in tables:
+            table = table_row["name"]
+            quoted = '"' + table.replace('"', '""') + '"'
+            info = connection.execute(f"PRAGMA table_info({quoted})").fetchall()
+            primary = [r["name"] for r in sorted(info, key=lambda x: x["pk"]) if r["pk"]]
+            rows = connection.execute(f"SELECT rowid AS __legacy_rowid__, * FROM {quoted}").fetchall()
+            batch = []
+            for row in rows:
+                record = dict(row)
+                rowid = record.pop("__legacy_rowid__", None)
+                if primary:
+                    key = json.dumps([record.get(col) for col in primary], ensure_ascii=False, separators=(",", ":"))
+                else:
+                    key = str(rowid)
+                batch.append({"key": key, "record": record})
+                if len(batch) >= 40:
+                    migrated += _send_legacy_batch(table, batch)
+                    batch = []
+            if batch:
+                migrated += _send_legacy_batch(table, batch)
+        logger.info
+        logger_fn("Legacy SQLite migration checked; %s records newly archived in Neon.", migrated)
+    except Exception as exc:
+        logger.exception
+        logger_fn("Legacy SQLite migration failed: %s", type(exc).__name__)
+    finally:
+        connection.close()
+
+
+def _send_legacy_batch(table, records):
+    payload = json.dumps({
+        "service": "pubg_mobile",
+        "table": table,
+        "records": records,
+    }, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        COMMUNITY_API_URL + "/api/integration/legacy-import",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "X-Integration-Key": INTEGRATION_API_KEY,
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=12) as response:
+        result = json.loads(response.read().decode("utf-8"))
+    return int(result.get("inserted", 0))
+
+
+
 def db():
     parent = os.path.dirname(DATABASE_PATH)
     if parent:
@@ -2304,6 +2370,7 @@ def main():
     # Back up the existing database before schema initialization/migrations.
     backup_database()
     init_db()
+    migrate_legacy_sqlite()
 
     webhook_path = "habib-telegram-webhook"
     webhook_url = f"{render_url}/{webhook_path}"
