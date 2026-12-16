@@ -363,10 +363,10 @@ def migrate_legacy_sqlite():
             if batch:
                 migrated += _send_legacy_batch(table, batch)
         logger.info
-        logger("Legacy SQLite migration checked; %s records newly archived in Neon.", migrated)
+        logger.info("Legacy SQLite migration checked; %s records newly archived in Neon.", migrated)
     except Exception as exc:
         logger.exception
-        logger("Legacy SQLite migration failed: %s", type(exc).__name__)
+        logger.exception("Legacy SQLite migration failed: %s", type(exc).__name__)
     finally:
         connection.close()
 
