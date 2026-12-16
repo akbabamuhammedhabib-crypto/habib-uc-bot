@@ -91,6 +91,8 @@ LANGUAGES = {
 
 TEXTS = {
     "en": {
+        "coupon_prompt": "🎟 Send your coupon code.\nType /cancel to cancel.",
+        "coupon_invalid": "❌ This coupon is invalid, already used, or belongs to another account. Send the correct code again or type /cancel.",
         "choose_language": "🌍 Choose your language:",
         "welcome": "💛 HABIB UC BOT\n\nWelcome! Please choose a UC package.\n\nDEMO MODE: No real payments or UC delivery.",
         "packages": "Please choose a UC package:",
@@ -126,6 +128,8 @@ TEXTS = {
         "sticker_error": "The duck sticker could not be sent.",
     },
     "tr": {
+        "coupon_prompt": "🎟 Sana ait kupon kodunu gönder.\nİptal etmek için /cancel yaz.",
+        "coupon_invalid": "❌ Kupon geçersiz, kullanılmış veya başka hesaba ait. Doğru kodu tekrar gönder ya da /cancel yaz.",
         "choose_language": "🌍 Dilini seç:",
         "welcome": "💛 HABIB UC BOT\n\nHoş geldin! Lütfen bir UC paketi seç.\n\nDEMO MODU: Gerçek ödeme veya UC teslimatı yapılmaz.",
         "packages": "Lütfen bir UC paketi seç:",
@@ -161,6 +165,8 @@ TEXTS = {
         "sticker_error": "Ördek sticker'ı gönderilemedi.",
     },
     "ar": {
+        "coupon_prompt": "🎟 أرسل رمز القسيمة الخاص بك.\nأرسل /cancel للإلغاء.",
+        "coupon_invalid": "❌ رمز القسيمة غير صالح أو مستخدم بالفعل أو تابع لحساب آخر. أرسل الرمز الصحيح مجدداً أو /cancel.",
         "choose_language": "🌍 اختر لغتك:",
         "welcome": "💛 HABIB UC BOT\n\nمرحباً بك! يرجى اختيار باقة UC.\n\nالوضع التجريبي: لا توجد مدفوعات حقيقية أو تسليم UC.",
         "packages": "يرجى اختيار باقة UC:",
@@ -196,6 +202,8 @@ TEXTS = {
         "sticker_error": "تعذر إرسال ملصق البطة.",
     },
     "ru": {
+        "coupon_prompt": "🎟 Отправьте свой промокод.\nДля отмены отправьте /cancel.",
+        "coupon_invalid": "❌ Промокод недействителен, уже использован или принадлежит другому аккаунту. Отправьте правильный код ещё раз или /cancel.",
         "choose_language": "🌍 Выберите язык:",
         "welcome": "💛 HABIB UC BOT\n\nДобро пожаловать! Выберите пакет UC.\n\nДЕМО-РЕЖИМ: реальные платежи и зачисление UC не выполняются.",
         "packages": "Выберите пакет UC:",
@@ -231,6 +239,8 @@ TEXTS = {
         "sticker_error": "Не удалось отправить стикер с утёнком.",
     },
     "ku": {
+        "coupon_prompt": "🎟 Koda kuponê xwe bişîne.\nJi bo betalkirinê /cancel binivîse.",
+        "coupon_invalid": "❌ Koda kuponê nederbasdar e, hatiye bikaranîn an jî ya hesabekî din e. Koda rast dîsa bişîne an /cancel binivîse.",
         "choose_language": "🌍 Zimanê xwe hilbijêre:",
         "welcome": "💛 HABIB UC BOT\n\nBi xêr hatî! Ji kerema xwe pakêtek UC hilbijêre.\n\nMODA DEMO: Dayîna rastîn an radestkirina UC tune ye.",
         "packages": "Ji kerema xwe pakêtek UC hilbijêre:",
@@ -1631,7 +1641,7 @@ async def callback_handler(update, context):
             return
         context.user_data["stage"] = "coupon"
         await query.edit_message_text(
-            "🎟 Sana ait kupon kodunu gönder.\nİptal etmek için /cancel yaz."
+            tr(context, "coupon_prompt")
         )
         return
 
@@ -2154,8 +2164,7 @@ async def text_handler(update, context):
         found = validate_coupon(text, user.id)
         if not found:
             await message.reply_text(
-                "❌ Kupon geçersiz, kullanılmış veya başka hesaba ait. "
-                "Doğru kodu tekrar gönder ya da /cancel yaz."
+                tr(context, "coupon_invalid")
             )
             context.user_data["stage"] = "coupon"
             return
