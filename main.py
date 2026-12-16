@@ -1807,6 +1807,7 @@ async def callback_handler(update, context):
                     tr(context, "finish"),
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={lang}"
                 )],
+                [InlineKeyboardButton("🤝 Komisyon Ortaklığı", callback_data="commission:info")],
                 [InlineKeyboardButton(
                     tr(context, "manual_payment"),
                     callback_data="payment:manual_demo",
@@ -1815,6 +1816,21 @@ async def callback_handler(update, context):
                     tr(context, "cancel"), callback_data="cancel"
                 )],
             ]),
+        )
+        return
+
+    if data == "commission:info":
+        lang = context.user_data.get("lang", "en")
+        copy = {
+            "tr": "🤝 HABIB COMMUNITY — KOMİSYON ORTAKLIĞI\\n\\nKanalında veya grubunda sana özel referans bağlantısını paylaş. Bağlantı tek kullanımlık değildir; tekrar tekrar kullanılabilir.\\n\\n⚠️ DEMO: Gerçek komisyon, ödeme veya para çekme yapılmaz.",
+            "en": "🤝 HABIB COMMUNITY — PARTNER PROGRAM\\n\\nShare your reusable referral link in your channel or group.\\n\\n⚠️ DEMO: No real commissions, payments or withdrawals.",
+            "ru": "🤝 HABIB COMMUNITY — ПАРТНЁРСКАЯ ПРОГРАММА\\n\\nДелитесь многоразовой реферальной ссылкой в канале или группе.\\n\\n⚠️ ДЕМО: Реальные комиссии и выплаты недоступны.",
+            "ar": "🤝 HABIB COMMUNITY — برنامج الشركاء\\n\\nشارك رابط الإحالة القابل لإعادة الاستخدام في قناتك أو مجموعتك.\\n\\n⚠️ تجريبي: لا توجد عمولات أو مدفوعات حقيقية.",
+            "ku": "🤝 HABIB COMMUNITY — Bernameya Hevkarî\\n\\nGirêdana referansê ya ji nû ve bikaranînê di kanal an koma xwe de parve bike.\\n\\n⚠️ DEMO: Komîsyon û dravdana rastîn tune ye."
+        }
+        await query.edit_message_text(
+            copy.get(lang, copy["en"]),
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Geri", callback_data="payment")]]),
         )
         return
 
