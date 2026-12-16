@@ -91,9 +91,12 @@ LANGUAGES = {
 
 TEXTS = {
     "en": {
+        "coupon_prompt": "🎟 Send your coupon code.\nType /cancel to cancel.",
+        "coupon_invalid": "❌ This coupon is invalid, already used, or belongs to another account. Send the correct code again or type /cancel.",
         "choose_language": "🌍 Choose your language:",
         "welcome": "💛 HABIB UC BOT\n\nWelcome! Please choose a UC package.\n\nDEMO MODE: No real payments or UC delivery.",
         "packages": "Please choose a UC package:",
+        "commission_button": "🤝 Commission Partnership",
         "player_id": "Send your PUBG Mobile Player ID (5-20 digits).\nUse /cancel to cancel.",
         "invalid_id": "Please send a Player ID containing 5-20 digits.",
         "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: ${price}\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
@@ -126,9 +129,12 @@ TEXTS = {
         "sticker_error": "The duck sticker could not be sent.",
     },
     "tr": {
+        "coupon_prompt": "🎟 Sana ait kupon kodunu gönder.\nİptal etmek için /cancel yaz.",
+        "coupon_invalid": "❌ Kupon geçersiz, kullanılmış veya başka hesaba ait. Doğru kodu tekrar gönder ya da /cancel yaz.",
         "choose_language": "🌍 Dilini seç:",
         "welcome": "💛 HABIB UC BOT\n\nHoş geldin! Lütfen bir UC paketi seç.\n\nDEMO MODU: Gerçek ödeme veya UC teslimatı yapılmaz.",
         "packages": "Lütfen bir UC paketi seç:",
+        "commission_button": "🤝 Komisyon Ortaklığı",
         "player_id": "PUBG Mobile oyuncu ID'ni gönder (5-20 rakam).\nİptal için /cancel yaz.",
         "invalid_id": "Lütfen 5-20 rakamdan oluşan bir PUBG ID gönder.",
         "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: ${price}\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
@@ -161,9 +167,12 @@ TEXTS = {
         "sticker_error": "Ördek sticker'ı gönderilemedi.",
     },
     "ar": {
+        "coupon_prompt": "🎟 أرسل رمز القسيمة الخاص بك.\nأرسل /cancel للإلغاء.",
+        "coupon_invalid": "❌ رمز القسيمة غير صالح أو مستخدم بالفعل أو تابع لحساب آخر. أرسل الرمز الصحيح مجدداً أو /cancel.",
         "choose_language": "🌍 اختر لغتك:",
         "welcome": "💛 HABIB UC BOT\n\nمرحباً بك! يرجى اختيار باقة UC.\n\nالوضع التجريبي: لا توجد مدفوعات حقيقية أو تسليم UC.",
         "packages": "يرجى اختيار باقة UC:",
+        "commission_button": "🤝 الشراكة بالعمولة",
         "player_id": "أرسل معرف لاعب PUBG Mobile (من 5 إلى 20 رقماً).\nللإلغاء أرسل /cancel.",
         "invalid_id": "يرجى إرسال معرف مكوّن من 5 إلى 20 رقماً.",
         "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: ${price}\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
@@ -196,9 +205,12 @@ TEXTS = {
         "sticker_error": "تعذر إرسال ملصق البطة.",
     },
     "ru": {
+        "coupon_prompt": "🎟 Отправьте свой промокод.\nДля отмены отправьте /cancel.",
+        "coupon_invalid": "❌ Промокод недействителен, уже использован или принадлежит другому аккаунту. Отправьте правильный код ещё раз или /cancel.",
         "choose_language": "🌍 Выберите язык:",
         "welcome": "💛 HABIB UC BOT\n\nДобро пожаловать! Выберите пакет UC.\n\nДЕМО-РЕЖИМ: реальные платежи и зачисление UC не выполняются.",
         "packages": "Выберите пакет UC:",
+        "commission_button": "🤝 Партнёрская программа",
         "player_id": "Отправьте ваш игровой ID PUBG Mobile (от 5 до 20 цифр).\nДля отмены отправьте /cancel.",
         "invalid_id": "Отправьте игровой ID, состоящий из 5–20 цифр.",
         "order": "📋 ДЕТАЛИ ЗАКАЗА\n\nПакет: {package}\nЦена: ${price}\nID PUBG: {player_id}\nСкидка: 0%\n\nМожно перейти к демонстрационному экрану оплаты.",
@@ -231,9 +243,12 @@ TEXTS = {
         "sticker_error": "Не удалось отправить стикер с утёнком.",
     },
     "ku": {
+        "coupon_prompt": "🎟 Koda kuponê xwe bişîne.\nJi bo betalkirinê /cancel binivîse.",
+        "coupon_invalid": "❌ Koda kuponê nederbasdar e, hatiye bikaranîn an jî ya hesabekî din e. Koda rast dîsa bişîne an /cancel binivîse.",
         "choose_language": "🌍 Zimanê xwe hilbijêre:",
         "welcome": "💛 HABIB UC BOT\n\nBi xêr hatî! Ji kerema xwe pakêtek UC hilbijêre.\n\nMODA DEMO: Dayîna rastîn an radestkirina UC tune ye.",
         "packages": "Ji kerema xwe pakêtek UC hilbijêre:",
+        "commission_button": "🤝 Hevkariya Komîsyonê",
         "player_id": "Nasnameya PUBG Mobile bişîne (5-20 hejmar).\nJi bo betalkirinê /cancel binivîse.",
         "invalid_id": "Ji kerema xwe nasnameyek bi 5 heta 20 hejmaran bişîne.",
         "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: ${price}\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
@@ -717,6 +732,7 @@ def main_keyboard(context):
         rows.append(row)
 
     rows.extend([
+        [InlineKeyboardButton(tr(context, "commission_button"), callback_data="commission:info")],
         [
             InlineKeyboardButton(
                 tr(context, "my_orders"), callback_data="orders:mine"
@@ -1631,7 +1647,7 @@ async def callback_handler(update, context):
             return
         context.user_data["stage"] = "coupon"
         await query.edit_message_text(
-            "🎟 Sana ait kupon kodunu gönder.\nİptal etmek için /cancel yaz."
+            tr(context, "coupon_prompt")
         )
         return
 
@@ -1807,6 +1823,7 @@ async def callback_handler(update, context):
                     tr(context, "finish"),
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={lang}"
                 )],
+                [InlineKeyboardButton(tr(context, "commission_button"), callback_data="commission:info")],
                 [InlineKeyboardButton(
                     tr(context, "manual_payment"),
                     callback_data="payment:manual_demo",
@@ -1815,6 +1832,21 @@ async def callback_handler(update, context):
                     tr(context, "cancel"), callback_data="cancel"
                 )],
             ]),
+        )
+        return
+
+    if data == "commission:info":
+        lang = context.user_data.get("lang", "en")
+        copy = {
+    "tr": "🤝 HABIB COMMUNITY — KOMİSYON ORTAKLIĞI\n\nEvde otururken topluluğumuzun büyümesine katkı sağlayarak ek gelir fırsatını keşfetmek ister misin?\n\nBotumuzu veya kanalımızı arkadaşlarınla ve takipçilerinle paylaş. Paylaşım yaptığın anı gösteren ekran kaydını başvuruna ekle; Telegram kullanıcı adın ve Telegram ID'n kayıtta net şekilde görünmeli.\n\nBaşvurun incelenip onaylandığında sana özel bir referans bağlantısı verilir. Bu bağlantıyı Telegram kanalında, grubunda veya diğer sosyal medya hesaplarında paylaşabilirsin. Bağlantı tek kullanımlık değildir; aktif kaldığı sürece tekrar tekrar kullanılabilir.\n\nBağlantın üzerinden gelen müşterilerin uygun, doğrulanmış ve tamamlanmış siparişleri komisyon hesabına yansıtılır. Komisyon, geçerli kurallar ve siparişin net kârı üzerinden hesaplanır. Kazanç garanti edilmez.\n\nÖdemeler başvuruda belirttiğin banka IBAN'ına yapılır. Kredi kartı numarası, kart şifresi veya CVV istenmez. İnceleme ve ödeme süreçleri nedeniyle ödeme bazı durumlarda 1 aya kadar gecikebilir.\n\nGüvenlik: Şifreni, doğrulama kodlarını veya banka giriş bilgilerini kimseyle paylaşma. “Fazla komisyon gönderdik, bir kısmını geri yolla” gibi talepleri doğrulamadan kabul etme.\n\n⚠️ DEMO: Şu anda başvuru, referans takibi, komisyon hesaplama ve ödeme süreçleri test amaçlıdır. Gerçek komisyon veya ödeme yapılmaz.\n\n🌐 HABIB COMMUNITY sitesi:\nhttps://habib-community-secure.onrender.com",
+    "en": "🤝 HABIB COMMUNITY — PARTNER PROGRAM\n\nWould you like to help our community grow and explore a potential earning opportunity?\n\nShare our bot or channel with friends and followers. Include an unedited screen recording of your promotion with your Telegram username and Telegram ID clearly visible when applying.\n\nIf your application is reviewed and approved, you will receive a unique referral link. You can share it in Telegram channels, groups, or on social media. The link is reusable and remains active until it is disabled.\n\nEligible, verified and completed orders attributed to your link may qualify for commission. Commission is calculated under the applicable rules and based on net profit. Earnings are not guaranteed.\n\nPayments are intended for the bank IBAN provided in your application. We do not ask for card numbers, card passwords or CVV. Review and payment processing may take up to one month in some cases.\n\nSecurity: Never share passwords, verification codes or banking login details. Verify any claim that you were overpaid before taking action.\n\n⚠️ DEMO: Applications, referral tracking, commission calculations and payments are currently for testing only. No real commission or payment is made.\n\n🌐 HABIB COMMUNITY website:\nhttps://habib-community-secure.onrender.com",
+    "ru": "🤝 HABIB COMMUNITY — ПАРТНЁРСКАЯ ПРОГРАММА\n\nХотите помочь развитию нашего сообщества и получить возможность дополнительного заработка?\n\nДелитесь нашим ботом или каналом с друзьями и подписчиками. При подаче заявки приложите непрерывную запись экрана, на которой чётко видны ваше имя пользователя Telegram и Telegram ID.\n\nПосле проверки и одобрения заявки вы получите персональную реферальную ссылку. Её можно публиковать в каналах, группах Telegram и социальных сетях. Ссылка многоразовая и действует, пока её не отключат.\n\nПодходящие подтверждённые и завершённые заказы, оформленные по вашей ссылке, могут учитываться для начисления комиссии. Комиссия рассчитывается по действующим правилам и с учётом чистой прибыли. Доход не гарантируется.\n\nВыплаты предусмотрены на банковский IBAN, указанный в заявке. Номер карты, пароль карты и CVV не запрашиваются. Проверка и обработка платежа в некоторых случаях могут занять до одного месяца.\n\nБезопасность: никому не сообщайте пароли, коды подтверждения и данные для входа в банк. Проверяйте любые сообщения о якобы излишне выплаченной комиссии.\n\n⚠️ ДЕМО: Заявки, отслеживание ссылок, расчёт комиссий и выплаты пока используются только для тестирования. Реальные комиссии и выплаты не производятся.\n\n🌐 Сайт HABIB COMMUNITY:\nhttps://habib-community-secure.onrender.com",
+    "ar": "🤝 HABIB COMMUNITY — برنامج الشركاء\n\nهل ترغب في المساهمة في نمو مجتمعنا والتعرّف على فرصة محتملة لتحقيق دخل إضافي؟\n\nشارك البوت أو القناة مع أصدقائك ومتابعيك. أرفق عند التقديم تسجيل شاشة متواصلاً يظهر بوضوح اسم مستخدم Telegram ورقم Telegram ID الخاص بك.\n\nبعد مراجعة طلبك والموافقة عليه، ستحصل على رابط إحالة خاص بك. يمكنك نشره في قنوات ومجموعات Telegram أو على وسائل التواصل الاجتماعي. الرابط قابل للاستخدام المتكرر ويظل فعالاً حتى يتم تعطيله.\n\nقد تُحتسب الطلبات المؤهلة والمكتملة والمتحقق منها عبر رابطك ضمن العمولة. تُحسب العمولة وفق القواعد المعمول بها وبناءً على صافي الربح. لا يوجد ضمان لتحقيق الأرباح.\n\nتُرسل المدفوعات إلى رقم IBAN البنكي الذي تقدمه في الطلب. لا نطلب رقم البطاقة أو كلمة مرورها أو رمز CVV. قد تستغرق المراجعة ومعالجة الدفع مدة تصل إلى شهر في بعض الحالات.\n\nالأمان: لا تشارك كلمات المرور أو رموز التحقق أو بيانات الدخول المصرفية. تحقق من أي ادعاء بإرسال عمولة زائدة قبل اتخاذ أي إجراء.\n\n⚠️ تجريبي: الطلبات وتتبع الإحالات وحساب العمولات والمدفوعات مخصصة للاختبار حالياً. لا تُدفع عمولات أو مبالغ حقيقية.\n\n🌐 موقع HABIB COMMUNITY:\nhttps://habib-community-secure.onrender.com",
+    "ku": "🤝 HABIB COMMUNITY — BERNAMEYA HEVKARÎ\n\nDixwazî alîkariya me bikî ku civaka me mezin bibe û derfeteke dahata zêde nas bikî?\n\nBot an kanala me bi heval û şopînerên xwe re parve bike. Dema serlêdanê tomarê ekranê ya bê qutkirin pêşkêş bike; navê te yê Telegramê û Telegram ID divê eşkere xuya bin.\n\nPiştî vekolîn û pejirandina serlêdana te, girêdaneke taybet a referansê werdigî. Tu dikarî wê di kanal, komên Telegramê an torên civakî de parve bikî. Girêdanê gelek caran dikarî bikar bînî; heta ku neyê girtin çalak dimîne.\n\nFermanên guncaw, piştrastkirî û temamkirî yên ku bi girêdana te tên dikarin ji bo komîsyonê bên hesibandin. Komîsyon li gorî rêgezên derbasdar û qezenca paqij tê hesibandin. Dahat nayê garantîkirin.\n\nDrav dê tenê bo IBAN-a bankê ya di serlêdanê de hatî dayîn bê şandin. Hejmara kartê, şîfreya kartê an CVV nayên xwestin. Di hin rewşan de vekolîn û pêvajoya dravdanê dikare heta mehekê dereng bikeve.\n\nEwlehî: Şîfre, kodên piştrastkirinê an agahiyên têketina bankê bi kesî re parve neke. Berî ku li ser daxwazên “komîsyona zêde şandin” tevbigere, wan piştrast bike.\n\n⚠️ DEMO: Serlêdan, şopandina referansê, hesabkirina komîsyonê û dravdan niha tenê ji bo ceribandinê ne. Komîsyon an dravdana rastîn tune ye.\n\n🌐 Malpera HABIB COMMUNITY:\nhttps://habib-community-secure.onrender.com"
+}
+        await query.edit_message_text(
+            copy.get(lang, copy["en"]),
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
         )
         return
 
@@ -2138,8 +2170,7 @@ async def text_handler(update, context):
         found = validate_coupon(text, user.id)
         if not found:
             await message.reply_text(
-                "❌ Kupon geçersiz, kullanılmış veya başka hesaba ait. "
-                "Doğru kodu tekrar gönder ya da /cancel yaz."
+                tr(context, "coupon_invalid")
             )
             context.user_data["stage"] = "coupon"
             return
