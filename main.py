@@ -6,6 +6,7 @@ import secrets
 import sqlite3
 import re
 import json
+import base64
 import urllib.request
 import urllib.error
 from datetime import datetime, timezone
@@ -322,7 +323,7 @@ def community_post(path, payload):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=5) as response:
+        with urllib.request.urlopen(request, timeout=90) as response:
             raw = response.read(4096)
             try:
                 return json.loads(raw.decode("utf-8"))
@@ -2288,6 +2289,22 @@ async def commission_proof(update, context):
     if not result or not result.get("applicationId"):
         await message.reply_text("Başvuru kaydedilemedi. Zaten bekleyen başvurun olabilir; biraz sonra tekrar dene.")
         return
+    proof_uploaded = False
+    try:
+        telegram_file = await context.bot.get_file(file_id)
+        proof_bytes = bytes(await telegram_file.download_as_bytearray())
+        if 0 < len(proof_bytes) <= 18 * 1024 * 1024:
+            upload_result = community_post("/api/integration/commission-proof", {
+                "applicationId": str(result["applicationId"]),
+                "proofData": base64.b64encode(proof_bytes).decode("ascii"),
+                "mimeType": (video.mime_type if video else document.mime_type or "video/mp4"),
+                "fileName": (getattr(video, "file_name", None) if video else (document.file_name or "screen-recording.mp4")),
+            })
+            proof_uploaded = bool(upload_result and upload_result.get("ok"))
+        else:
+            logger.warning("Commission proof file exceeds the 18 MB site upload limit.")
+    except Exception as exc:
+        logger.warning("Commission proof upload failed: %s", type(exc).__name__)
     context.user_data.pop("commission_apply", None)
     delivered = True
     for admin_id in ADMIN_IDS:
@@ -2303,7 +2320,7 @@ async def commission_proof(update, context):
     await message.reply_text(
         "✅ DEMO başvurun kaydedildi.\nBaşvuru numarası: #" + str(result["applicationId"]) +
         ("\nEkran kaydı yöneticiye iletildi." if delivered else "\nBaşvuru kaydedildi; yöneticiye iletimde sorun oldu, panelden kontrol edilecek.") +
-        "\nSonuç yönetici incelemesinden sonra bildirilir. Gerçek komisyon veya ödeme yapılmaz."
+        "\nSite video kaydı: " + ("Yüklendi, yönetim panelinden izlenebilir." if proof_uploaded else "Yüklenemedi; yöneticiye Telegram üzerinden iletildi.") + "\nSonuç yönetici incelemesinden sonra bildirilir. Gerçek komisyon veya ödeme yapılmaz."
     )
 
 
