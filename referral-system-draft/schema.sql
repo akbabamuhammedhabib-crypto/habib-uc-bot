@@ -121,6 +121,30 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
   created_at TEXT NOT NULL
 );
 
+
+-- Records each referral link sent by a partner to a customer.
+-- Bot adapters must write an event when a UC package link is actually sent.
+CREATE TABLE IF NOT EXISTS referral_link_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  participant_id INTEGER NOT NULL REFERENCES referral_participants(id),
+  customer_telegram_id TEXT NOT NULL,
+  customer_username TEXT,
+  product TEXT NOT NULL CHECK (product IN ('uc','steam')),
+  product_label TEXT NOT NULL,
+  referral_code_id INTEGER NOT NULL REFERENCES referral_codes(id),
+  referral_url TEXT NOT NULL,
+  sent_at TEXT NOT NULL,
+  delivery_status TEXT NOT NULL DEFAULT 'sent_demo'
+    CHECK (delivery_status IN ('sent_demo','failed_demo','clicked_demo','ordered_demo')),
+  related_order_id INTEGER,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_referral_link_events_partner_sent
+  ON referral_link_events(participant_id, sent_at);
+CREATE INDEX IF NOT EXISTS idx_referral_link_events_customer
+  ON referral_link_events(customer_telegram_id, sent_at);
+
 CREATE INDEX IF NOT EXISTS idx_referral_codes_code_active
   ON referral_codes(code, active);
 CREATE INDEX IF NOT EXISTS idx_referral_orders_participant
