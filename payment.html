@@ -27,33 +27,35 @@ button{width:100%;border:0;border-radius:12px;background:#2563eb;color:#fff;font
  <p class="sub" id="subtitle">Card preview • Interface demonstration only</p>
  <div class="notice" id="notice"><b>IMPORTANT:</b> This is a design demo. Real card details must not be entered, sent, or stored. No real payment or UC delivery takes place.</div>
  <div class="preview">
-  <small>HABIB UC • DEMO CARD</small>
+  <small id="cardTag">HABIB UC • DEMO CARD</small>
   <div class="number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 0000</div>
   <div class="meta"><span id="sampleName">SAMPLE NAME</span><span>MM/YY</span></div>
  </div>
  <div class="field" id="holder">Cardholder: SAMPLE USER</div>
  <div class="field" id="cardNumber">Card number: 0000 0000 0000 0000</div>
- <div class="row"><div class="field" id="expiry">Expiry: MM/YY</div><div class="field">CVV: 000</div></div>
+ <div class="row"><div class="field" id="expiry">Expiry: MM/YY</div><div class="field" id="cvv">CVV: 000</div></div>
  <button id="demo">Click to pay</button>
  <div class="result" id="result">✓ Demo complete. Returning to Telegram…</div>
  <div class="foot" id="footer">SAFE DEMO • NO REAL PAYMENT</div>
 </main>
 <script>
 const copy={
- en:{title:"Demo payment screen",subtitle:"Card preview • Interface demonstration only",notice:"<b>IMPORTANT:</b> This is a design demo. Real card details must not be entered, sent, or stored. No real payment or UC delivery takes place.",sampleName:"SAMPLE NAME",holder:"Cardholder: SAMPLE USER",cardNumber:"Card number: 0000 0000 0000 0000",expiry:"Expiry: MM/YY",cvv:"CVV: 000",button:"Click to pay",result:"✓ Demo complete. Returning to Telegram…",returning:"Returning to Telegram…",footer:"SAFE DEMO • NO REAL PAYMENT"},
- tr:{title:"Demo ödeme ekranı",subtitle:"Kart önizlemesi • Yalnızca arayüz gösterimi",notice:"<b>ÖNEMLİ:</b> Bu bir tasarım demosudur. Gerçek kart bilgisi girilmemeli, gönderilmemeli veya saklanmamalıdır. Gerçek ödeme ya da UC teslimatı yapılmaz.",sampleName:"ÖRNEK İSİM",holder:"Kart sahibi: ÖRNEK KULLANICI",cardNumber:"Kart numarası: 0000 0000 0000 0000",expiry:"Son kullanma: AA/YY",cvv:"CVV: 000",button:"Ödemeyi tamamla",result:"✓ Demo tamamlandı. Telegram'a dönülüyor…",returning:"Telegram'a dönülüyor…",footer:"GÜVENLİ DEMO • GERÇEK ÖDEME YOK"},
- ar:{title:"شاشة دفع تجريبية",subtitle:"معاينة البطاقة • عرض توضيحي فقط",notice:"<b>هام:</b> هذا عرض تصميم فقط. يجب عدم إدخال بيانات بطاقة حقيقية أو إرسالها أو تخزينها. لا يتم دفع أي مبلغ حقيقي ولا تسليم UC.",sampleName:"اسم تجريبي",holder:"حامل البطاقة: مستخدم تجريبي",cardNumber:"رقم البطاقة: 0000 0000 0000 0000",expiry:"تاريخ الانتهاء: شهر/سنة",cvv:"CVV: 000",button:"إكمال العملية التجريبية",result:"✓ اكتمل العرض التجريبي. جارٍ الرجوع إلى تيليجرام…",returning:"جارٍ الرجوع إلى تيليجرام…",footer:"عرض آمن • لا توجد مدفوعات حقيقية"},
- ku:{title:"Ekrana dayîna demo",subtitle:"Pêşdîtina kartê • Tenê nîşandana navrûyê",notice:"<b>GIRÎNG:</b> Ev tenê demo ya sêwirandinê ye. Agahiyên kartê yên rastîn nenivîse, nenêre û tomar neke. Dayîna rastîn an radestkirina UC tune ye.",sampleName:"NAVÊ NIMÛNE",holder:"Xwediyê kartê: BIKARHÊNERÊ NIMÛNE",cardNumber:"Hejmara kartê: 0000 0000 0000 0000",expiry:"Dîroka qedandinê: MM/YY",cvv:"CVV: 000",button:"Dayînê temam bike",result:"✓ Demo qediya. Vegerê Telegramê…",returning:"Vegerê Telegramê…",footer:"DEMOYA EWLE • DAYÎNA RASTÎ TUNE YE"}
+ en:{title:"Demo payment screen",subtitle:"Card preview • Interface demonstration only",notice:"<b>IMPORTANT:</b> This is a design demo. Real card details must not be entered, sent, or stored. No real payment or UC delivery takes place.",sampleName:"SAMPLE NAME",holder:"Cardholder: SAMPLE USER",cardNumber:"Card number: 0000 0000 0000 0000",expiry:"Expiry: MM/YY",cvv:"CVV: 000",button:"Click to pay",result:"✓ Demo complete. Returning to Telegram…",returning:"Returning to Telegram…",footer:"SAFE DEMO • NO REAL PAYMENT",cvv:"CVV: 000",cardTag:"HABIB UC • DEMO CARD"},
+ ru:{title:"Демо-экран оплаты",subtitle:"Предпросмотр карты • Только демонстрация интерфейса",notice:"<b>ВАЖНО:</b> Это демонстрация дизайна. Не вводите, не отправляйте и не сохраняйте настоящие данные карты. Реальная оплата и зачисление UC не выполняются.",sampleName:"ОБРАЗЕЦ ИМЕНИ",holder:"Владелец карты: ТЕСТОВЫЙ ПОЛЬЗОВАТЕЛЬ",cardNumber:"Номер карты: 0000 0000 0000 0000",expiry:"Срок действия: ММ/ГГ",cvv:"CVV: 000",cardTag:"HABIB UC • ДЕМО-КАРТА",button:"Завершить демо",result:"✓ Демо завершено. Возвращаемся в Telegram…",returning:"Возврат в Telegram…",footer:"БЕЗОПАСНОЕ ДЕМО • БЕЗ РЕАЛЬНОЙ ОПЛАТЫ"},
+ tr:{title:"Demo ödeme ekranı",subtitle:"Kart önizlemesi • Yalnızca arayüz gösterimi",notice:"<b>ÖNEMLİ:</b> Bu bir tasarım demosudur. Gerçek kart bilgisi girilmemeli, gönderilmemeli veya saklanmamalıdır. Gerçek ödeme ya da UC teslimatı yapılmaz.",sampleName:"ÖRNEK İSİM",holder:"Kart sahibi: ÖRNEK KULLANICI",cardNumber:"Kart numarası: 0000 0000 0000 0000",expiry:"Son kullanma: AA/YY",cvv:"CVV: 000",button:"Ödemeyi tamamla",result:"✓ Demo tamamlandı. Telegram'a dönülüyor…",returning:"Telegram'a dönülüyor…",footer:"GÜVENLİ DEMO • GERÇEK ÖDEME YOK",cvv:"CVV: 000",cardTag:"HABIB UC • DEMO KART"},
+ ar:{title:"شاشة دفع تجريبية",subtitle:"معاينة البطاقة • عرض توضيحي فقط",notice:"<b>هام:</b> هذا عرض تصميم فقط. يجب عدم إدخال بيانات بطاقة حقيقية أو إرسالها أو تخزينها. لا يتم دفع أي مبلغ حقيقي ولا تسليم UC.",sampleName:"اسم تجريبي",holder:"حامل البطاقة: مستخدم تجريبي",cardNumber:"رقم البطاقة: 0000 0000 0000 0000",expiry:"تاريخ الانتهاء: شهر/سنة",cvv:"CVV: 000",button:"إكمال العملية التجريبية",result:"✓ اكتمل العرض التجريبي. جارٍ الرجوع إلى تيليجرام…",returning:"جارٍ الرجوع إلى تيليجرام…",footer:"عرض آمن • لا توجد مدفوعات حقيقية",cvv:"CVV: 000",cardTag:"HABIB UC • بطاقة تجريبية"},
+ ku:{title:"Ekrana dayîna demo",subtitle:"Pêşdîtina kartê • Tenê nîşandana navrûyê",notice:"<b>GIRÎNG:</b> Ev tenê demo ya sêwirandinê ye. Agahiyên kartê yên rastîn nenivîse, nenêre û tomar neke. Dayîna rastîn an radestkirina UC tune ye.",sampleName:"NAVÊ NIMÛNE",holder:"Xwediyê kartê: BIKARHÊNERÊ NIMÛNE",cardNumber:"Hejmara kartê: 0000 0000 0000 0000",expiry:"Dîroka qedandinê: MM/YY",cvv:"CVV: 000",button:"Dayînê temam bike",result:"✓ Demo qediya. Vegerê Telegramê…",returning:"Vegerê Telegramê…",footer:"DEMOYA EWLE • DAYÎNA RASTÎ TUNE YE",cvv:"CVV: 000",cardTag:"HABIB UC • KARTA DEMO"}
 };
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){tg.ready();tg.expand();}
 const params=new URLSearchParams(window.location.search);
 const telegramLang=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code;
 const rawLang=(params.get('lang')||telegramLang||navigator.language||'en').toLowerCase();
-const lang=rawLang.startsWith('tr')?'tr':rawLang.startsWith('ar')?'ar':rawLang.startsWith('ku')?'ku':'en';
+const lang=rawLang.startsWith('tr')?'tr':rawLang.startsWith('ru')?'ru':rawLang.startsWith('ar')?'ar':rawLang.startsWith('ku')?'ku':'en';
 const t=copy[lang];
 document.documentElement.lang=lang;
-for(const id of ['title','subtitle','sampleName','holder','cardNumber','expiry','footer'])document.getElementById(id).textContent=t[id];
+document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+for(const id of ['title','subtitle','sampleName','holder','cardNumber','expiry','cvv','cardTag','footer'])document.getElementById(id).textContent=t[id];
 document.getElementById('notice').innerHTML=t.notice;
 document.getElementById('demo').textContent=t.button;
 document.getElementById('result').textContent=t.result;
