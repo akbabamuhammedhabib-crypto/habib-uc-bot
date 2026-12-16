@@ -1846,7 +1846,7 @@ async def callback_handler(update, context):
 }
         await query.edit_message_text(
             copy.get(lang, copy["en"]),
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Geri", callback_data="payment")]]),
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
         )
         return
 
