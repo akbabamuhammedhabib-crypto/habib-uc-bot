@@ -306,12 +306,12 @@ COMMISSION_FLOW_TEXTS = {
  "ku":{"status_approved":"✅ Serlêdana te hate pejirandin (DEMO).\nKoda referansê: {code}\nGirêdana PUBG: {pubg}\nGirêdana Steam: {steam}\nQezenc an dravdana rastîn tune ye.","status_pending":"⏳ Serlêdana te di bin nirxandinê de ye.","status_rejected":"Serlêdana te hate redkirin. Berî serlêdana nû bi rêveber re têkilî bike.","status_missing":"Ji bo vê hesabê Telegramê serlêdan nehat dîtin.","status_error":"Rewş niha nayê dîtin. Paşê dîsa biceribîne.","back":"⬅️ Vegere","apply_button":"📝 Serlêdan bike (DEMO)","status_button":"🔎 Rewşa serlêdana min","apply_prompt":"🤝 SERLÊDANA HEVKARIYA KOMÎSYONÊ — DEMO\n\nVîdyoyeke tomarkirina ekranê ya bêqutî bişîne ku kanala an koma Telegramê ya te pêşve birî nîşan bide; divê navê bikarhêner û profîla te eşkere xuya bin.\nVîdyo pêwîst e; wêne û nivîs nayên qebûlkirin. Agahiyên kartê, şîfre an bankê nenêre.\n\nVîdyo ji bo nirxandina DEMO tê veguhastin panela rêveberiyê ya malperê. Dravdana rastîn tune ye.\nJi bo betalkirinê /cancel binivîse.","cancelled":"Serlêdana hevkariya komîsyonê hate betalkirin.","text_guard":"Ji bo temamkirina serlêdanê vîdyoya tomarkirina ekranê ya pêwîst bişîne. Betalkirin: /cancel","video_error":"Ji kerema xwe tomarkirina ekranê wekî pelê vîdyoyê bişîne. Wêne nayên qebûlkirin.","admin_missing":"Serlêdan niha nayên wergirtin: hesabê rêveberiyê nehatiye mîhengkirin.","save_error":"Serlêdana te nehat tomarkirin. Paşê dîsa biceribîne.","saved":"✅ Serlêdana DEMO ya te hate tomarkirin.\nHejmara serlêdanê: #{id}","forwarded":"\nVîdyo bi rêya Telegramê ji rêveber re hate şandin.","forward_error":"\nSerlêdan hate tomarkirin, lê şandina vîdyoyê ji rêveber re bi ser neket.","site_uploaded":"\nVîdyo li malperê hate barkirin û di panela rêveberiyê de tê dîtin.","site_failed":"\nVîdyo li malperê nehat barkirin; bi rêya Telegramê ji rêveber re hate şandin.","review":"\nEncam piştî nirxandina rêveberiyê tê ragihandin. Komîsyon an dravdana rastîn tune ye."}
 }
 MISC_TRANSLATIONS = {
-    "access_denied": {"tr":misc_text(context, "access_denied"),"en":"⛔ You do not have permission to access this feature.","ru":"⛔ У вас нет доступа к этой функции.","ar":"⛔ ليس لديك إذن للوصول إلى هذه الميزة.","ku":"⛔ Tu destûra gihîştina vê taybetmendiyê tune."},
-    "expired_confirmation": {"tr":misc_text(context, "expired_confirmation"),"en":"This confirmation has expired. You can enter the code again.","ru":"Срок действия подтверждения истёк. Вы можете ввести код ещё раз.","ar":"انتهت صلاحية هذا التأكيد. يمكنك إدخال الرمز مرة أخرى.","ku":"Ev pejirandin êdî derbasdar nîne. Tu dikarî kodê careke din binivîsî."},
-    "invalid_request": {"tr":misc_text(context, "invalid_request"),"en":"Invalid request.","ru":"Недопустимый запрос.","ar":"طلب غير صالح.","ku":"Daxwaza nederbasdar."},
-    "request_not_found": {"tr":misc_text(context, "request_not_found"),"en":"The request could not be found or has already been completed.","ru":"Запрос не найден или уже выполнен.","ar":"لم يتم العثور على الطلب أو تم إكماله بالفعل.","ku":"Daxwaz nehat dîtin an berê hatiye temamkirin."},
-    "select_package_first": {"tr":misc_text(context, "select_package_first"),"en":"Please select your package and PUBG ID first.","ru":"Сначала выберите пакет и укажите PUBG ID.","ar":"يرجى اختيار الباقة ومعرّف PUBG أولاً.","ku":"Pêşî pakêt û PUBG ID-ya xwe hilbijêre."},
-    "message_too_long": {"tr":misc_text(context, "message_too_long"),"en":"Your message is too long. Please send no more than 2,000 characters.","ru":"Сообщение слишком длинное. Отправьте не более 2000 символов.","ar":"الرسالة طويلة جداً. يرجى إرسال 2000 حرف كحد أقصى.","ku":"Peyam pir dirêj e. Herî zêde 2000 tîpan bişîne."},
+    "access_denied": {"tr":"⛔ Erişim yetkiniz yok.","en":"⛔ You do not have permission to access this feature.","ru":"⛔ У вас нет доступа к этой функции.","ar":"⛔ ليس لديك إذن للوصول إلى هذه الميزة.","ku":"⛔ Tu destûra gihîştina vê taybetmendiyê tune."},
+    "expired_confirmation": {"tr":"Bu onay artık geçerli değil. Kodu yeniden girebilirsin.","en":"This confirmation has expired. You can enter the code again.","ru":"Срок действия подтверждения истёк. Вы можете ввести код ещё раз.","ar":"انتهت صلاحية هذا التأكيد. يمكنك إدخال الرمز مرة أخرى.","ku":"Ev pejirandin êdî derbasdar nîne. Tu dikarî kodê careke din binivîsî."},
+    "invalid_request": {"tr":"Geçersiz istek.","en":"Invalid request.","ru":"Недопустимый запрос.","ar":"طلب غير صالح.","ku":"Daxwaza nederbasdar."},
+    "request_not_found": {"tr":"İstek bulunamadı veya daha önce tamamlandı.","en":"The request could not be found or has already been completed.","ru":"Запрос не найден или уже выполнен.","ar":"لم يتم العثور على الطلب أو تم إكماله بالفعل.","ku":"Daxwaz nehat dîtin an berê hatiye temamkirin."},
+    "select_package_first": {"tr":"Önce paketini ve PUBG ID'ni seç.","en":"Please select your package and PUBG ID first.","ru":"Сначала выберите пакет и укажите PUBG ID.","ar":"يرجى اختيار الباقة ومعرّف PUBG أولاً.","ku":"Pêşî pakêt û PUBG ID-ya xwe hilbijêre."},
+    "message_too_long": {"tr":"Mesaj çok uzun. En fazla 2000 karakter gönder.","en":"Your message is too long. Please send no more than 2,000 characters.","ru":"Сообщение слишком длинное. Отправьте не более 2000 символов.","ar":"الرسالة طويلة جداً. يرجى إرسال 2000 حرف كحد أقصى.","ku":"Peyam pir dirêj e. Herî zêde 2000 tîpan bişîne."},
 }
 def misc_text(context, key):
     lang = context.user_data.get("lang", "en")
@@ -1104,7 +1104,7 @@ def order_summary_keyboard(context):
 async def admin_panel(update, context):
     user = update.effective_user
     if not user or user.id not in ADMIN_IDS:
-        await update.effective_message.reply_text("⛔ Erişim yetkiniz yok.")
+        await update.effective_message.reply_text(misc_text(context, "access_denied"))
         return
 
     await update.effective_message.reply_text(
@@ -1619,7 +1619,7 @@ async def callback_handler(update, context):
     if data == "joke:confirm":
         pending = context.user_data.pop("pending_joke_code_user", None)
         if not pending or pending.get("telegram_id") != query.from_user.id:
-            await query.edit_message_text("Bu onay artık geçerli değil. Kodu yeniden girebilirsin.")
+            await query.edit_message_text(misc_text(context, "expired_confirmation"))
             return
         with db() as con:
             con.execute("""
@@ -1669,7 +1669,7 @@ async def callback_handler(update, context):
             try:
                 request_id = int(data.rsplit(":", 1)[1])
             except ValueError:
-                await query.answer("Geçersiz istek.", show_alert=True)
+                await query.answer(misc_text(context, "invalid_request"), show_alert=True)
                 return
             with db() as con:
                 row = con.execute("""
@@ -1678,7 +1678,7 @@ async def callback_handler(update, context):
                     WHERE id=? AND status='pending'
                 """, (request_id,)).fetchone()
                 if not row:
-                    await query.answer("İstek bulunamadı veya daha önce tamamlandı.", show_alert=True)
+                    await query.answer(misc_text(context, "request_not_found"), show_alert=True)
                     await show_admin_section(query, context, "manual_requests")
                     return
                 con.execute("""
@@ -1887,7 +1887,7 @@ async def callback_handler(update, context):
 
     if data == "coupon:enter":
         if not context.user_data.get("package") or not context.user_data.get("player_id"):
-            await query.edit_message_text("Önce paketini ve PUBG ID'ni seç.")
+            await query.edit_message_text(misc_text(context, "select_package_first"))
             return
         context.user_data["stage"] = "coupon"
         await query.edit_message_text(
@@ -2534,7 +2534,7 @@ async def text_handler(update, context):
 
     if stage == "support":
         if len(text) > 2000:
-            await message.reply_text("Mesaj çok uzun. En fazla 2000 karakter gönder.")
+            await message.reply_text(misc_text(context, "message_too_long"))
             return
 
         ticket_id = save_support(user, text)
