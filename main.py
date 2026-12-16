@@ -2054,6 +2054,23 @@ async def callback_handler(update, context):
         )
         return
 
+    if data == "commission:status":
+        result = community_post("/api/integration/commission-status", {"telegramId": str(query.from_user.id)})
+        state = (result or {}).get("status", "unavailable")
+        if state == "approved" and (result or {}).get("referralCode"):
+            code = result["referralCode"]
+            reply = "✅ Başvurun onaylandı (DEMO).\nReferans kodun: " + code + "\nPUBG bağlantın: https://t.me/habib_uc_bot?start=ref_" + code + "\nSteam bağlantın: https://t.me/HABIB_STEAM_KOD_bot?start=ref_" + code + "\nGerçek kazanç veya ödeme yapılmaz."
+        elif state == "pending":
+            reply = "⏳ Başvurun inceleme aşamasında."
+        elif state == "rejected":
+            reply = "Başvurun reddedilmiş. Yeni başvuru için yönetici değerlendirmesi gerekir."
+        elif state == "not_found":
+            reply = "Bu Telegram hesabıyla yapılmış bir başvuru bulunamadı."
+        else:
+            reply = "Durum şu anda alınamadı. Biraz sonra tekrar dene."
+        await query.edit_message_text(reply, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Geri", callback_data="commission:info")]]))
+        return
+
     if data == "commission:apply":
         context.user_data["commission_apply"] = True
         await query.edit_message_text(
@@ -2076,7 +2093,8 @@ async def callback_handler(update, context):
 }
         await query.edit_message_text(
             copy.get(lang, copy["en"]),
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("📝 Başvuru yap (DEMO)", callback_data="commission:apply")],[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("📝 Başvuru yap (DEMO)", callback_data="commission:apply")],
+                [InlineKeyboardButton("🔎 Başvuru durumum", callback_data="commission:status")],[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
         )
         return
 
