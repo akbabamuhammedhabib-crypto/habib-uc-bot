@@ -298,6 +298,18 @@ def local_payment_notice(context):
     return notices.get(context.user_data.get("lang", "en"), notices["en"])
 
 
+COMMISSION_FLOW_TEXTS = {
+ "tr":{"status_approved":"✅ Başvurun onaylandı (DEMO).\\nReferans kodun: {code}\\nPUBG bağlantın: {pubg}\\nSteam bağlantın: {steam}\\nGerçek kazanç veya ödeme yapılmaz.","status_pending":"⏳ Başvurun inceleme aşamasında.","status_rejected":"Başvurun reddedilmiş. Yeni başvuru için yönetici değerlendirmesi gerekir.","status_missing":"Bu Telegram hesabıyla yapılmış bir başvuru bulunamadı.","status_error":"Durum şu anda alınamadı. Biraz sonra tekrar dene.","back":"⬅️ Geri","apply_button":"📝 Başvuru yap (DEMO)","status_button":"🔎 Başvuru durumum","apply_prompt":"🤝 KOMİSYON ORTAKLIĞI BAŞVURUSU — DEMO\\n\\nBaşvurunun devam etmesi için tanıtım yaptığın Telegram kanalını veya grubunu gösteren, kullanıcı adın ve Telegram profilin anlaşılır biçimde görünen kesintisiz ekran kaydını video olarak gönder.\\nVideo zorunludur. Fotoğraf veya metin kabul edilmez. Kart, şifre veya banka bilgisi gönderme.\\n\\nVideo site yönetim paneline aktarılır ve başvuru DEMO olarak incelenir. Gerçek ödeme yapılmaz.\\nİptal etmek için /cancel yaz.","cancelled":"Komisyon ortaklığı başvurusu iptal edildi.","text_guard":"Başvuruyu tamamlamak için zorunlu ekran kaydını video olarak gönder. İptal: /cancel","video_error":"Lütfen ekran kaydını video dosyası olarak gönder. Fotoğraf kabul edilmiyor.","admin_missing":"Başvuru şu anda alınamıyor: yönetici hesabı yapılandırılmamış.","save_error":"Başvuru kaydedilemedi. Biraz sonra tekrar dene.","saved":"✅ DEMO başvurun kaydedildi.\\nBaşvuru numarası: #{id}","forwarded":"\\nEkran kaydı yöneticiye iletildi.","forward_error":"\\nBaşvuru kaydedildi; yöneticiye Telegram iletiminde sorun oldu.","site_uploaded":"\\nSite video kaydı yüklendi; yönetim panelinden izlenebilir.","site_failed":"\\nVideo siteye yüklenemedi; yöneticiye Telegram üzerinden iletildi.","review":"\\nSonuç yönetici incelemesinden sonra bildirilir. Gerçek komisyon veya ödeme yapılmaz."},
+ "en":{"status_approved":"✅ Your application was approved (DEMO).\\nReferral code: {code}\\nPUBG link: {pubg}\\nSteam link: {steam}\\nNo real earnings or payments are made.","status_pending":"⏳ Your application is under review.","status_rejected":"Your application was declined. Contact an administrator for guidance before reapplying.","status_missing":"No application was found for this Telegram account.","status_error":"Your status is temporarily unavailable. Please try again later.","back":"⬅️ Back","apply_button":"📝 Apply (DEMO)","status_button":"🔎 My application status","apply_prompt":"🤝 COMMISSION PARTNERSHIP APPLICATION — DEMO\\n\\nSend a continuous screen-recording video showing the Telegram channel or group you promoted, with your username and profile clearly visible.\\nVideo is required; photos and text are not accepted. Do not send card, password or bank details.\\n\\nThe video is transferred to the website admin panel for DEMO review. No real payment is made.\\nSend /cancel to cancel.","cancelled":"Commission partnership application cancelled.","text_guard":"To complete the application, send the required screen-recording video. Cancel: /cancel","video_error":"Please send the screen recording as a video file. Photos are not accepted.","admin_missing":"Applications are temporarily unavailable: the administrator account is not configured.","save_error":"Your application could not be saved. Please try again later.","saved":"✅ Your DEMO application was saved.\\nApplication number: #{id}","forwarded":"\\nThe video was forwarded to the administrator on Telegram.","forward_error":"\\nThe application was saved, but Telegram forwarding to the administrator failed.","site_uploaded":"\\nThe video was uploaded to the website and can be viewed in the admin panel.","site_failed":"\\nThe video could not be uploaded to the website; it was sent to the administrator on Telegram.","review":"\\nThe administrator will review your application. No real commission or payment is made."},
+ "ru":{"status_approved":"✅ Ваша заявка одобрена (ДЕМО).\\nРеферальный код: {code}\\nСсылка PUBG: {pubg}\\nСсылка Steam: {steam}\\nРеальные выплаты не производятся.","status_pending":"⏳ Ваша заявка находится на рассмотрении.","status_rejected":"Заявка отклонена. Перед повторной подачей обратитесь к администратору.","status_missing":"Для этого аккаунта Telegram заявка не найдена.","status_error":"Статус временно недоступен. Попробуйте позже.","back":"⬅️ Назад","apply_button":"📝 Подать заявку (ДЕМО)","status_button":"🔎 Статус моей заявки","apply_prompt":"🤝 ЗАЯВКА НА ПАРТНЁРСТВО — ДЕМО\\n\\nОтправьте непрерывную видеозапись экрана, показывающую рекламируемый канал или группу Telegram; ваше имя пользователя и профиль должны быть хорошо видны.\\nВидео обязательно; фотографии и текст не принимаются. Не отправляйте данные карты, пароли или банковские данные.\\n\\nВидео передаётся в панель сайта для проверки в ДЕМО-режиме. Реальные выплаты не производятся.\\nДля отмены отправьте /cancel.","cancelled":"Заявка на партнёрство отменена.","text_guard":"Для завершения заявки отправьте обязательную видеозапись экрана. Отмена: /cancel","video_error":"Отправьте запись экрана в виде видеофайла. Фотографии не принимаются.","admin_missing":"Приём заявок временно недоступен: аккаунт администратора не настроен.","save_error":"Не удалось сохранить заявку. Попробуйте позже.","saved":"✅ Ваша ДЕМО-заявка сохранена.\\nНомер заявки: #{id}","forwarded":"\\nВидео отправлено администратору в Telegram.","forward_error":"\\nЗаявка сохранена, но отправить видео администратору в Telegram не удалось.","site_uploaded":"\\nВидео загружено на сайт и доступно в панели администратора.","site_failed":"\\nНе удалось загрузить видео на сайт; оно отправлено администратору в Telegram.","review":"\\nРезультат будет сообщён после проверки администратором. Реальные комиссии и выплаты не производятся."},
+ "ar":{"status_approved":"✅ تمت الموافقة على طلبك (تجريبي).\\nرمز الإحالة: {code}\\nرابط PUBG: {pubg}\\nرابط Steam: {steam}\\nلا توجد أرباح أو مدفوعات حقيقية.","status_pending":"⏳ طلبك قيد المراجعة.","status_rejected":"تم رفض الطلب. تواصل مع المسؤول قبل إعادة التقديم.","status_missing":"لم يتم العثور على طلب لهذا الحساب في تيليجرام.","status_error":"الحالة غير متاحة مؤقتاً. حاول لاحقاً.","back":"⬅️ رجوع","apply_button":"📝 تقديم طلب (تجريبي)","status_button":"🔎 حالة طلبي","apply_prompt":"🤝 طلب الشراكة بالعمولة — تجريبي\\n\\nأرسل فيديو تسجيل شاشة متواصلاً يوضح قناة أو مجموعة تيليجرام التي روّجت لها، مع ظهور اسم المستخدم والملف الشخصي بوضوح.\\nالفيديو إلزامي؛ لا تُقبل الصور أو الرسائل النصية. لا ترسل بيانات البطاقة أو كلمات المرور أو البيانات المصرفية.\\n\\nيُنقل الفيديو إلى لوحة إدارة الموقع للمراجعة التجريبية. لا تُجرى مدفوعات حقيقية.\\nللإلغاء أرسل /cancel.","cancelled":"تم إلغاء طلب الشراكة بالعمولة.","text_guard":"لإكمال الطلب، أرسل فيديو تسجيل الشاشة المطلوب. للإلغاء: /cancel","video_error":"يرجى إرسال تسجيل الشاشة كملف فيديو. لا تُقبل الصور.","admin_missing":"تقديم الطلبات غير متاح مؤقتاً: حساب المسؤول غير مُعدّ.","save_error":"تعذر حفظ طلبك. حاول مرة أخرى لاحقاً.","saved":"✅ تم حفظ طلبك التجريبي.\\nرقم الطلب: #{id}","forwarded":"\\nتم إرسال الفيديو إلى المسؤول عبر تيليجرام.","forward_error":"\\nتم حفظ الطلب، لكن تعذّر إرسال الفيديو إلى المسؤول عبر تيليجرام.","site_uploaded":"\\nتم رفع الفيديو إلى الموقع ويمكن مشاهدته في لوحة الإدارة.","site_failed":"\\nتعذر رفع الفيديو إلى الموقع؛ تم إرساله إلى المسؤول عبر تيليجرام.","review":"\\nسيتم إبلاغك بالنتيجة بعد مراجعة المسؤول. لا توجد عمولات أو مدفوعات حقيقية."},
+ "ku":{"status_approved":"✅ Serlêdana te hate pejirandin (DEMO).\\nKoda referansê: {code}\\nGirêdana PUBG: {pubg}\\nGirêdana Steam: {steam}\\nQezenc an dravdana rastîn tune ye.","status_pending":"⏳ Serlêdana te di bin nirxandinê de ye.","status_rejected":"Serlêdana te hate redkirin. Berî serlêdana nû bi rêveber re têkilî bike.","status_missing":"Ji bo vê hesabê Telegramê serlêdan nehat dîtin.","status_error":"Rewş niha nayê dîtin. Paşê dîsa biceribîne.","back":"⬅️ Vegere","apply_button":"📝 Serlêdan bike (DEMO)","status_button":"🔎 Rewşa serlêdana min","apply_prompt":"🤝 SERLÊDANA HEVKARIYA KOMÎSYONÊ — DEMO\\n\\nVîdyoyeke tomarkirina ekranê ya bêqutî bişîne ku kanala an koma Telegramê ya te pêşve birî nîşan bide; divê navê bikarhêner û profîla te eşkere xuya bin.\\nVîdyo pêwîst e; wêne û nivîs nayên qebûlkirin. Agahiyên kartê, şîfre an bankê nenêre.\\n\\nVîdyo ji bo nirxandina DEMO tê veguhastin panela rêveberiyê ya malperê. Dravdana rastîn tune ye.\\nJi bo betalkirinê /cancel binivîse.","cancelled":"Serlêdana hevkariya komîsyonê hate betalkirin.","text_guard":"Ji bo temamkirina serlêdanê vîdyoya tomarkirina ekranê ya pêwîst bişîne. Betalkirin: /cancel","video_error":"Ji kerema xwe tomarkirina ekranê wekî pelê vîdyoyê bişîne. Wêne nayên qebûlkirin.","admin_missing":"Serlêdan niha nayên wergirtin: hesabê rêveberiyê nehatiye mîhengkirin.","save_error":"Serlêdana te nehat tomarkirin. Paşê dîsa biceribîne.","saved":"✅ Serlêdana DEMO ya te hate tomarkirin.\\nHejmara serlêdanê: #{id}","forwarded":"\\nVîdyo bi rêya Telegramê ji rêveber re hate şandin.","forward_error":"\\nSerlêdan hate tomarkirin, lê şandina vîdyoyê ji rêveber re bi ser neket.","site_uploaded":"\\nVîdyo li malperê hate barkirin û di panela rêveberiyê de tê dîtin.","site_failed":"\\nVîdyo li malperê nehat barkirin; bi rêya Telegramê ji rêveber re hate şandin.","review":"\\nEncam piştî nirxandina rêveberiyê tê ragihandin. Komîsyon an dravdana rastîn tune ye."}
+}
+def commission_flow_text(context, key, **values):
+    lang = context.user_data.get("lang", "en")
+    template = COMMISSION_FLOW_TEXTS.get(lang, COMMISSION_FLOW_TEXTS["en"]).get(key, COMMISSION_FLOW_TEXTS["en"].get(key, key))
+    return template.format(**values)
+
 def tr(context, key, **kwargs):
     lang = context.user_data.get("lang", "en")
     template = TEXTS.get(lang, TEXTS["en"]).get(
@@ -2060,27 +2072,16 @@ async def callback_handler(update, context):
         state = (result or {}).get("status", "unavailable")
         if state == "approved" and (result or {}).get("referralCode"):
             code = result["referralCode"]
-            reply = "✅ Başvurun onaylandı (DEMO).\nReferans kodun: " + code + "\nPUBG bağlantın: https://t.me/habib_uc_bot?start=ref_" + code + "\nSteam bağlantın: https://t.me/HABIB_STEAM_KOD_bot?start=ref_" + code + "\nGerçek kazanç veya ödeme yapılmaz."
-        elif state == "pending":
-            reply = "⏳ Başvurun inceleme aşamasında."
-        elif state == "rejected":
-            reply = "Başvurun reddedilmiş. Yeni başvuru için yönetici değerlendirmesi gerekir."
-        elif state == "not_found":
-            reply = "Bu Telegram hesabıyla yapılmış bir başvuru bulunamadı."
+            reply = commission_flow_text(context, "status_approved", code=code, pubg="https://t.me/habib_uc_bot?start=ref_"+code, steam="https://t.me/HABIB_STEAM_KOD_bot?start=ref_"+code)
         else:
-            reply = "Durum şu anda alınamadı. Biraz sonra tekrar dene."
-        await query.edit_message_text(reply, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("⬅️ Geri", callback_data="commission:info")]]))
+            key = {"pending":"status_pending","rejected":"status_rejected","not_found":"status_missing"}.get(state,"status_error")
+            reply = commission_flow_text(context,key)
+        await query.edit_message_text(reply, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(commission_flow_text(context,"back"), callback_data="commission:info")]]))
         return
 
     if data == "commission:apply":
         context.user_data["commission_apply"] = True
-        await query.edit_message_text(
-            "🤝 KOMİSYON ORTAKLIĞI BAŞVURUSU — DEMO\n\n"
-            "Başvurunun devam etmesi için tanıtım yaptığın Telegram kanalını veya grubunu gösteren, kullanıcı adın ve Telegram profilin anlaşılır biçimde görünen kesintisiz ekran kaydını video olarak gönder.\n"
-            "Video zorunludur. Fotoğraf veya metin kabul edilmez. Kart, şifre veya banka bilgisi gönderme.\n\n"
-            "Kayıt yönetici hesabına iletilir ve başvuru DEMO olarak incelenir. Gerçek ödeme yapılmaz.\n"
-            "İptal etmek için /cancel yaz."
-        )
+        await query.edit_message_text(commission_flow_text(context,"apply_prompt"))
         return
 
     if data == "commission:info":
@@ -2094,8 +2095,8 @@ async def callback_handler(update, context):
 }
         await query.edit_message_text(
             copy.get(lang, copy["en"]),
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("📝 Başvuru yap (DEMO)", callback_data="commission:apply")],
-                [InlineKeyboardButton("🔎 Başvuru durumum", callback_data="commission:status")],[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(commission_flow_text(context, "apply_button"), callback_data="commission:apply")],
+                [InlineKeyboardButton(commission_flow_text(context, "status_button"), callback_data="commission:status")],[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
         )
         return
 
@@ -2272,10 +2273,10 @@ async def commission_proof(update, context):
     elif document and (document.mime_type or "").startswith("video/"):
         file_id, kind = document.file_id, "document"
     else:
-        await message.reply_text("Lütfen ekran kaydını video dosyası olarak gönder. Fotoğraf kabul edilmiyor.")
+        await message.reply_text(commission_flow_text(context, "video_error"))
         return
     if not ADMIN_IDS:
-        await message.reply_text("Başvuru şu anda alınamıyor: yönetici hesabı yapılandırılmamış.")
+        await message.reply_text(commission_flow_text(context, "admin_missing"))
         return
     result = community_post("/api/integration/commission-application", {
         "telegramId": str(user.id),
@@ -2287,7 +2288,7 @@ async def commission_proof(update, context):
         "proofMessageId": message.message_id,
     })
     if not result or not result.get("applicationId"):
-        await message.reply_text("Başvuru kaydedilemedi. Zaten bekleyen başvurun olabilir; biraz sonra tekrar dene.")
+        await message.reply_text(commission_flow_text(context, "save_error"))
         return
     proof_uploaded = False
     try:
@@ -2330,7 +2331,7 @@ async def text_handler(update, context):
     text = (message.text or "").strip()
 
     if context.user_data.get("commission_apply"):
-        await message.reply_text("Başvuruyu tamamlamak için zorunlu ekran kaydını video olarak gönder. İptal: /cancel")
+        await message.reply_text(commission_flow_text(context, "text_guard"))
         return
 
     # Yönetici işlemleri
