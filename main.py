@@ -4,6 +4,9 @@ import logging
 import os
 import secrets
 import sqlite3
+import json
+import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
@@ -304,6 +307,24 @@ def tr(context, key, **kwargs):
 # =====================================================
 # VERİTABANI
 # =====================================================
+
+COMMUNITY_API_URL = os.getenv("COMMUNITY_API_URL", "https://habib-community-secure.onrender.com").rstrip("/")
+INTEGRATION_API_KEY = os.getenv("INTEGRATION_API_KEY", "").strip()
+
+def community_post(path, payload):
+    if not INTEGRATION_API_KEY:
+        return
+    data = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(
+        COMMUNITY_API_URL + path, data=data,
+        headers={"Content-Type": "application/json", "X-Integration-Key": INTEGRATION_API_KEY},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=4) as response:
+            response.read(256)
+    except Exception as exc:
+        logger.warning("Community integration event failed: %s", type(exc).__name__)
 
 def db():
     parent = os.path.dirname(DATABASE_PATH)
@@ -638,6 +659,7 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
             base_price, discount_percent, coupon_code.upper() if coupon_code else None,
         ))
         order_id = cur.lastrowid
+        community_post("/api/integration/order", {"service":"pubg_mobile","externalOrderId":str(order_id),"telegramId":user.id,"username":user.username or "","package":f"{package} UC"})
 
         if used_coupon:
             changed = con.execute("""
@@ -1347,6 +1369,8 @@ async def start(update, context):
     context.user_data.clear()
     context.user_data["lang"] = "en"
     register_user(update.effective_user)
+    if context.args and context.args[0].startswith("ref_"):
+        community_post("/api/integration/referral", {"service":"pubg_mobile","code":context.args[0][4:],"telegramId":update.effective_user.id,"username":update.effective_user.username or ""})
 
     await update.effective_message.reply_text(
         '🔴 📧 <a href="https://mail.google.com/mail/?view=cm&amp;to=muhammedhabibcomunity%40gmail.com">HELP</a>\n\n' + tr(context, "choose_language"),
