@@ -305,6 +305,18 @@ COMMISSION_FLOW_TEXTS = {
  "ar":{"status_approved":"✅ تمت الموافقة على طلبك (تجريبي).\nرمز الإحالة: {code}\nرابط PUBG: {pubg}\nرابط Steam: {steam}\nلا توجد أرباح أو مدفوعات حقيقية.","status_pending":"⏳ طلبك قيد المراجعة.","status_rejected":"تم رفض الطلب. تواصل مع المسؤول قبل إعادة التقديم.","status_missing":"لم يتم العثور على طلب لهذا الحساب في تيليجرام.","status_error":"الحالة غير متاحة مؤقتاً. حاول لاحقاً.","back":"⬅️ رجوع","apply_button":"📝 تقديم طلب (تجريبي)","status_button":"🔎 حالة طلبي","apply_prompt":"🤝 طلب الشراكة بالعمولة — تجريبي\n\nأرسل فيديو تسجيل شاشة متواصلاً يوضح قناة أو مجموعة تيليجرام التي روّجت لها، مع ظهور اسم المستخدم والملف الشخصي بوضوح.\nالفيديو إلزامي؛ لا تُقبل الصور أو الرسائل النصية. لا ترسل بيانات البطاقة أو كلمات المرور أو البيانات المصرفية.\n\nيُنقل الفيديو إلى لوحة إدارة الموقع للمراجعة التجريبية. لا تُجرى مدفوعات حقيقية.\nللإلغاء أرسل /cancel.","cancelled":"تم إلغاء طلب الشراكة بالعمولة.","text_guard":"لإكمال الطلب، أرسل فيديو تسجيل الشاشة المطلوب. للإلغاء: /cancel","video_error":"يرجى إرسال تسجيل الشاشة كملف فيديو. لا تُقبل الصور.","admin_missing":"تقديم الطلبات غير متاح مؤقتاً: حساب المسؤول غير مُعدّ.","save_error":"تعذر حفظ طلبك. حاول مرة أخرى لاحقاً.","saved":"✅ تم حفظ طلبك التجريبي.\nرقم الطلب: #{id}","forwarded":"\nتم إرسال الفيديو إلى المسؤول عبر تيليجرام.","forward_error":"\nتم حفظ الطلب، لكن تعذّر إرسال الفيديو إلى المسؤول عبر تيليجرام.","site_uploaded":"\nتم رفع الفيديو إلى الموقع ويمكن مشاهدته في لوحة الإدارة.","site_failed":"\nتعذر رفع الفيديو إلى الموقع؛ تم إرساله إلى المسؤول عبر تيليجرام.","review":"\nسيتم إبلاغك بالنتيجة بعد مراجعة المسؤول. لا توجد عمولات أو مدفوعات حقيقية."},
  "ku":{"status_approved":"✅ Serlêdana te hate pejirandin (DEMO).\nKoda referansê: {code}\nGirêdana PUBG: {pubg}\nGirêdana Steam: {steam}\nQezenc an dravdana rastîn tune ye.","status_pending":"⏳ Serlêdana te di bin nirxandinê de ye.","status_rejected":"Serlêdana te hate redkirin. Berî serlêdana nû bi rêveber re têkilî bike.","status_missing":"Ji bo vê hesabê Telegramê serlêdan nehat dîtin.","status_error":"Rewş niha nayê dîtin. Paşê dîsa biceribîne.","back":"⬅️ Vegere","apply_button":"📝 Serlêdan bike (DEMO)","status_button":"🔎 Rewşa serlêdana min","apply_prompt":"🤝 SERLÊDANA HEVKARIYA KOMÎSYONÊ — DEMO\n\nVîdyoyeke tomarkirina ekranê ya bêqutî bişîne ku kanala an koma Telegramê ya te pêşve birî nîşan bide; divê navê bikarhêner û profîla te eşkere xuya bin.\nVîdyo pêwîst e; wêne û nivîs nayên qebûlkirin. Agahiyên kartê, şîfre an bankê nenêre.\n\nVîdyo ji bo nirxandina DEMO tê veguhastin panela rêveberiyê ya malperê. Dravdana rastîn tune ye.\nJi bo betalkirinê /cancel binivîse.","cancelled":"Serlêdana hevkariya komîsyonê hate betalkirin.","text_guard":"Ji bo temamkirina serlêdanê vîdyoya tomarkirina ekranê ya pêwîst bişîne. Betalkirin: /cancel","video_error":"Ji kerema xwe tomarkirina ekranê wekî pelê vîdyoyê bişîne. Wêne nayên qebûlkirin.","admin_missing":"Serlêdan niha nayên wergirtin: hesabê rêveberiyê nehatiye mîhengkirin.","save_error":"Serlêdana te nehat tomarkirin. Paşê dîsa biceribîne.","saved":"✅ Serlêdana DEMO ya te hate tomarkirin.\nHejmara serlêdanê: #{id}","forwarded":"\nVîdyo bi rêya Telegramê ji rêveber re hate şandin.","forward_error":"\nSerlêdan hate tomarkirin, lê şandina vîdyoyê ji rêveber re bi ser neket.","site_uploaded":"\nVîdyo li malperê hate barkirin û di panela rêveberiyê de tê dîtin.","site_failed":"\nVîdyo li malperê nehat barkirin; bi rêya Telegramê ji rêveber re hate şandin.","review":"\nEncam piştî nirxandina rêveberiyê tê ragihandin. Komîsyon an dravdana rastîn tune ye."}
 }
+MISC_TRANSLATIONS = {
+    "access_denied": {"tr":misc_text(context, "access_denied"),"en":"⛔ You do not have permission to access this feature.","ru":"⛔ У вас нет доступа к этой функции.","ar":"⛔ ليس لديك إذن للوصول إلى هذه الميزة.","ku":"⛔ Tu destûra gihîştina vê taybetmendiyê tune."},
+    "expired_confirmation": {"tr":misc_text(context, "expired_confirmation"),"en":"This confirmation has expired. You can enter the code again.","ru":"Срок действия подтверждения истёк. Вы можете ввести код ещё раз.","ar":"انتهت صلاحية هذا التأكيد. يمكنك إدخال الرمز مرة أخرى.","ku":"Ev pejirandin êdî derbasdar nîne. Tu dikarî kodê careke din binivîsî."},
+    "invalid_request": {"tr":misc_text(context, "invalid_request"),"en":"Invalid request.","ru":"Недопустимый запрос.","ar":"طلب غير صالح.","ku":"Daxwaza nederbasdar."},
+    "request_not_found": {"tr":misc_text(context, "request_not_found"),"en":"The request could not be found or has already been completed.","ru":"Запрос не найден или уже выполнен.","ar":"لم يتم العثور على الطلب أو تم إكماله بالفعل.","ku":"Daxwaz nehat dîtin an berê hatiye temamkirin."},
+    "select_package_first": {"tr":misc_text(context, "select_package_first"),"en":"Please select your package and PUBG ID first.","ru":"Сначала выберите пакет и укажите PUBG ID.","ar":"يرجى اختيار الباقة ومعرّف PUBG أولاً.","ku":"Pêşî pakêt û PUBG ID-ya xwe hilbijêre."},
+    "message_too_long": {"tr":misc_text(context, "message_too_long"),"en":"Your message is too long. Please send no more than 2,000 characters.","ru":"Сообщение слишком длинное. Отправьте не более 2000 символов.","ar":"الرسالة طويلة جداً. يرجى إرسال 2000 حرف كحد أقصى.","ku":"Peyam pir dirêj e. Herî zêde 2000 tîpan bişîne."},
+}
+def misc_text(context, key):
+    lang = context.user_data.get("lang", "en")
+    return MISC_TRANSLATIONS.get(key, {}).get(lang, MISC_TRANSLATIONS.get(key, {}).get("en", key))
+
 def commission_flow_text(context, key, **values):
     lang = context.user_data.get("lang", "en")
     template = COMMISSION_FLOW_TEXTS.get(lang, COMMISSION_FLOW_TEXTS["en"]).get(key, COMMISSION_FLOW_TEXTS["en"].get(key, key))
@@ -1646,7 +1658,7 @@ async def callback_handler(update, context):
     # Yönetici güvenlik kontrolü
     if data.startswith("admin:"):
         if query.from_user.id not in ADMIN_IDS:
-            await query.answer("⛔ Yetkiniz yok.", show_alert=True)
+            await query.answer(misc_text(context, "access_denied"), show_alert=True)
             return
 
         if data == "admin:manual_requests":
@@ -2013,7 +2025,7 @@ async def callback_handler(update, context):
 
     if data == "terms_continue":
         if not context.user_data.get("terms_accepted"):
-            await query.answer("Devam etmek için önce koşulları kabul et.", show_alert=True)
+            await query.answer(tr(context, "terms_required"), show_alert=True)
             return
 
         package = context.user_data.get("package")
