@@ -659,7 +659,6 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
             base_price, discount_percent, coupon_code.upper() if coupon_code else None,
         ))
         order_id = cur.lastrowid
-        community_post("/api/integration/order", {"service":"pubg_mobile","externalOrderId":str(order_id),"telegramId":user.id,"username":user.username or "","package":f"{package} UC"})
 
         if used_coupon:
             changed = con.execute("""
@@ -705,6 +704,7 @@ def save_order(user, player_id, package, coupon_code=None, discount_percent=0):
             """, (user.id,)).fetchone()[0]
             rewards = award_milestone_coupons(con, user.id, qualified_count)
 
+    community_post("/api/integration/order", {"service":"pubg_mobile","externalOrderId":str(order_id),"telegramId":user.id,"username":user.username or "","package":f"{package} UC"})
     return order_id, final_price, rewards
 
 
