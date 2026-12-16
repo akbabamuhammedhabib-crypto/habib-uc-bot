@@ -4,6 +4,7 @@ import logging
 import os
 import secrets
 import sqlite3
+import re
 import json
 import urllib.request
 import urllib.error
@@ -392,7 +393,128 @@ def _send_legacy_batch(table, records):
 
 
 
+
+class _EmptyCursor:
+    rowcount = 0
+    lastrowid = None
+    def fetchone(self):
+        return None
+    def fetchall(self):
+        return []
+    def __iter__(self):
+        return iter([])
+
+
+class _PgCursor:
+    def __init__(self, cursor, first=None, has_first=False, lastrowid=None):
+        self._cursor = cursor
+        self._first = first
+        self._has_first = has_first
+        self.lastrowid = lastrowid
+    @property
+    def rowcount(self):
+        return self._cursor.rowcount
+    def fetchone(self):
+        if self._has_first:
+            self._has_first = False
+            return self._first
+        return self._cursor.fetchone()
+    def fetchall(self):
+        rows = []
+        if self._has_first:
+            self._has_first = False
+            rows.append(self._first)
+        rows.extend(self._cursor.fetchall())
+        return rows
+    def __iter__(self):
+        if self._has_first:
+            self._has_first = False
+            yield self._first
+        yield from self._cursor
+
+
+class _PgCompatConnection:
+    """Small SQLite-compatible layer for the bot's existing SQL on Neon Postgres."""
+    def __init__(self, dsn, service):
+        import psycopg2
+        from psycopg2.extras import DictCursor
+        self._conn = psycopg2.connect(dsn, cursor_factory=DictCursor, connect_timeout=12)
+        self._service = service
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            if exc_type is None:
+                self._conn.commit()
+            else:
+                self._conn.rollback()
+        finally:
+            self._conn.close()
+        return False
+
+    def execute(self, sql, params=()):
+        import re
+        statement = str(sql).strip()
+        pragma = re.match(r"PRAGMA\s+table_info\s*\(\s*['\"]?([A-Za-z0-9_]+)['\"]?\s*\)", statement, re.I)
+        if pragma:
+            table = pragma.group(1)
+            if self._service == "steam" and table == "demo_orders":
+                table = "steam_demo_orders"
+            cur = self._conn.cursor()
+            cur.execute(
+                "SELECT ordinal_position - 1 AS cid, column_name AS name, data_type AS type, "
+                "CASE WHEN is_nullable='NO' THEN 1 ELSE 0 END AS notnull, "
+                "column_default AS dflt_value, 0 AS pk "
+                "FROM information_schema.columns WHERE table_schema='public' AND table_name=%s "
+                "ORDER BY ordinal_position",
+                (table,),
+            )
+            return _PgCursor(cur)
+        if re.match(r"PRAGMA\b", statement, re.I):
+            return _EmptyCursor()
+
+        if self._service == "steam":
+            statement = re.sub(r"\bdemo_orders\b", "steam_demo_orders", statement, flags=re.I)
+
+        ignored_insert = bool(re.match(r"INSERT\s+OR\s+IGNORE\s+INTO\b", statement, re.I))
+        if ignored_insert:
+            statement = re.sub(r"^INSERT\s+OR\s+IGNORE\s+INTO\b", "INSERT INTO", statement, count=1, flags=re.I)
+            statement = statement.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+
+        statement = re.sub(r"\bINTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT\b", "BIGSERIAL PRIMARY KEY", statement, flags=re.I)
+        statement = re.sub(r"\bINTEGER\b", "BIGINT", statement, flags=re.I)
+        statement = re.sub(r"\bREAL\b", "DOUBLE PRECISION", statement, flags=re.I)
+        statement = statement.replace("?", "%s")
+
+        target = re.match(r"INSERT\s+INTO\s+([A-Za-z0-9_]+)", statement, re.I)
+        auto_id_tables = {"orders", "manual_requests", "support"}
+        if self._service == "steam":
+            auto_id_tables.add("steam_demo_orders")
+        auto_return = bool(
+            target and target.group(1).lower() in auto_id_tables
+            and not re.search(r"\bRETURNING\b", statement, re.I)
+            and not ignored_insert
+        )
+        if auto_return:
+            statement = statement.rstrip().rstrip(";") + " RETURNING id"
+
+        cur = self._conn.cursor()
+        cur.execute(statement, params or ())
+        if auto_return:
+            first = cur.fetchone()
+            return _PgCursor(cur, first, first is not None, first["id"] if first else None)
+        return _PgCursor(cur)
+
+    def close(self):
+        self._conn.close()
+
+
 def db():
+    dsn = os.getenv("DATABASE_URL", "").strip()
+    if dsn:
+        return _PgCompatConnection(dsn, "pubg")
     parent = os.path.dirname(DATABASE_PATH)
     if parent:
         os.makedirs(parent, exist_ok=True)
@@ -521,6 +643,8 @@ def init_db():
 
 def backup_database():
     """Create a consistent SQLite backup and keep only the newest backups."""
+    if os.getenv("DATABASE_URL", "").strip():
+        return None
     if not os.path.isfile(DATABASE_PATH):
         return None
 
