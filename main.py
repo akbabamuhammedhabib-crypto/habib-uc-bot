@@ -322,10 +322,15 @@ def community_post(path, payload):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=4) as response:
-            response.read(256)
+        with urllib.request.urlopen(request, timeout=5) as response:
+            raw = response.read(4096)
+            try:
+                return json.loads(raw.decode("utf-8"))
+            except Exception:
+                return {"ok": True}
     except Exception as exc:
         logger.warning("Community integration event failed: %s", type(exc).__name__)
+        return None
 
 
 def migrate_legacy_sqlite():
@@ -2049,6 +2054,17 @@ async def callback_handler(update, context):
         )
         return
 
+    if data == "commission:apply":
+        context.user_data["commission_apply"] = True
+        await query.edit_message_text(
+            "🤝 KOMİSYON ORTAKLIĞI BAŞVURUSU — DEMO\n\n"
+            "Başvurunun devam etmesi için tanıtım yaptığın Telegram kanalını veya grubunu gösteren, kullanıcı adın ve Telegram profilin anlaşılır biçimde görünen kesintisiz ekran kaydını video olarak gönder.\n"
+            "Video zorunludur. Fotoğraf veya metin kabul edilmez. Kart, şifre veya banka bilgisi gönderme.\n\n"
+            "Kayıt yönetici hesabına iletilir ve başvuru DEMO olarak incelenir. Gerçek ödeme yapılmaz.\n"
+            "İptal etmek için /cancel yaz."
+        )
+        return
+
     if data == "commission:info":
         lang = context.user_data.get("lang", "en")
         copy = {
@@ -2060,7 +2076,7 @@ async def callback_handler(update, context):
 }
         await query.edit_message_text(
             copy.get(lang, copy["en"]),
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("📝 Başvuru yap (DEMO)", callback_data="commission:apply")],[InlineKeyboardButton(tr(context, "back"), callback_data="payment")]]),
         )
         return
 
@@ -2223,10 +2239,64 @@ async def callback_handler(update, context):
 # MESAJ İŞLEMLERİ
 # =====================================================
 
+async def commission_proof(update, context):
+    if not context.user_data.get("commission_apply"):
+        return
+    message = update.effective_message
+    user = update.effective_user
+    if not user or not message:
+        return
+    video = message.video
+    document = message.document
+    if video:
+        file_id, kind = video.file_id, "video"
+    elif document and (document.mime_type or "").startswith("video/"):
+        file_id, kind = document.file_id, "document"
+    else:
+        await message.reply_text("Lütfen ekran kaydını video dosyası olarak gönder. Fotoğraf kabul edilmiyor.")
+        return
+    if not ADMIN_IDS:
+        await message.reply_text("Başvuru şu anda alınamıyor: yönetici hesabı yapılandırılmamış.")
+        return
+    result = community_post("/api/integration/commission-application", {
+        "telegramId": str(user.id),
+        "username": user.username or "",
+        "applicantName": user.full_name or user.first_name or "Telegram kullanıcısı",
+        "service": "pubg_mobile",
+        "proofFileId": file_id,
+        "proofKind": kind,
+        "proofMessageId": message.message_id,
+    })
+    if not result or not result.get("applicationId"):
+        await message.reply_text("Başvuru kaydedilemedi. Zaten bekleyen başvurun olabilir; biraz sonra tekrar dene.")
+        return
+    context.user_data.pop("commission_apply", None)
+    delivered = True
+    for admin_id in ADMIN_IDS:
+        try:
+            await context.bot.copy_message(chat_id=admin_id, from_chat_id=message.chat_id, message_id=message.message_id)
+            await context.bot.send_message(
+                chat_id=admin_id,
+                text=f"📝 YENİ KOMİSYON ORTAKLIĞI BAŞVURUSU (DEMO)\nBaşvuru: #{result['applicationId']}\nAd: {user.full_name or user.first_name}\nTelegram: @{user.username or 'yok'}\nTelegram ID: {user.id}\nHizmet: PUBG Mobile\nYönetim panelinden inceleyin."
+            )
+        except Exception:
+            delivered = False
+            logger.warning("Could not forward commission application evidence to an admin.")
+    await message.reply_text(
+        "✅ DEMO başvurun kaydedildi.\nBaşvuru numarası: #" + str(result["applicationId"]) +
+        ("\nEkran kaydı yöneticiye iletildi." if delivered else "\nBaşvuru kaydedildi; yöneticiye iletimde sorun oldu, panelden kontrol edilecek.") +
+        "\nSonuç yönetici incelemesinden sonra bildirilir. Gerçek komisyon veya ödeme yapılmaz."
+    )
+
+
 async def text_handler(update, context):
     message = update.effective_message
     user = update.effective_user
     text = (message.text or "").strip()
+
+    if context.user_data.get("commission_apply"):
+        await message.reply_text("Başvuruyu tamamlamak için zorunlu ekran kaydını video olarak gönder. İptal: /cancel")
+        return
 
     # Yönetici işlemleri
     admin_stage = context.user_data.get("admin_stage")
@@ -2513,6 +2583,7 @@ def main():
     application.add_handler(CommandHandler("cancel", cancel))
 
     application.add_handler(CallbackQueryHandler(callback_handler))
+    application.add_handler(MessageHandler(filters.VIDEO | filters.Document.VIDEO, commission_proof))
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, text_handler)
     )
