@@ -96,6 +96,7 @@ TEXTS = {
         "choose_language": "🌍 Choose your language:",
         "welcome": "💛 HABIB UC BOT\n\nWelcome! Please choose a UC package.\n\nDEMO MODE: No real payments or UC delivery.",
         "packages": "Please choose a UC package:",
+        "commission_button": "🤝 Commission Partnership",
         "player_id": "Send your PUBG Mobile Player ID (5-20 digits).\nUse /cancel to cancel.",
         "invalid_id": "Please send a Player ID containing 5-20 digits.",
         "order": "📋 ORDER SUMMARY\n\nPackage: {package}\nPrice: ${price}\nPUBG ID: {player_id}\nDiscount: 0%\n\nContinue to the demo payment screen.",
@@ -133,6 +134,7 @@ TEXTS = {
         "choose_language": "🌍 Dilini seç:",
         "welcome": "💛 HABIB UC BOT\n\nHoş geldin! Lütfen bir UC paketi seç.\n\nDEMO MODU: Gerçek ödeme veya UC teslimatı yapılmaz.",
         "packages": "Lütfen bir UC paketi seç:",
+        "commission_button": "🤝 Komisyon Ortaklığı",
         "player_id": "PUBG Mobile oyuncu ID'ni gönder (5-20 rakam).\nİptal için /cancel yaz.",
         "invalid_id": "Lütfen 5-20 rakamdan oluşan bir PUBG ID gönder.",
         "order": "📋 SİPARİŞ ÖZETİ\n\nPaket: {package}\nFiyat: ${price}\nPUBG ID: {player_id}\nİndirim: %0\n\nDemo ödeme ekranına geçebilirsin.",
@@ -170,6 +172,7 @@ TEXTS = {
         "choose_language": "🌍 اختر لغتك:",
         "welcome": "💛 HABIB UC BOT\n\nمرحباً بك! يرجى اختيار باقة UC.\n\nالوضع التجريبي: لا توجد مدفوعات حقيقية أو تسليم UC.",
         "packages": "يرجى اختيار باقة UC:",
+        "commission_button": "🤝 الشراكة بالعمولة",
         "player_id": "أرسل معرف لاعب PUBG Mobile (من 5 إلى 20 رقماً).\nللإلغاء أرسل /cancel.",
         "invalid_id": "يرجى إرسال معرف مكوّن من 5 إلى 20 رقماً.",
         "order": "📋 ملخص الطلب\n\nالباقة: {package}\nالسعر: ${price}\nمعرف PUBG: {player_id}\nالخصم: 0%\n\nيمكنك المتابعة إلى شاشة الدفع التجريبية.",
@@ -207,6 +210,7 @@ TEXTS = {
         "choose_language": "🌍 Выберите язык:",
         "welcome": "💛 HABIB UC BOT\n\nДобро пожаловать! Выберите пакет UC.\n\nДЕМО-РЕЖИМ: реальные платежи и зачисление UC не выполняются.",
         "packages": "Выберите пакет UC:",
+        "commission_button": "🤝 Партнёрская программа",
         "player_id": "Отправьте ваш игровой ID PUBG Mobile (от 5 до 20 цифр).\nДля отмены отправьте /cancel.",
         "invalid_id": "Отправьте игровой ID, состоящий из 5–20 цифр.",
         "order": "📋 ДЕТАЛИ ЗАКАЗА\n\nПакет: {package}\nЦена: ${price}\nID PUBG: {player_id}\nСкидка: 0%\n\nМожно перейти к демонстрационному экрану оплаты.",
@@ -244,6 +248,7 @@ TEXTS = {
         "choose_language": "🌍 Zimanê xwe hilbijêre:",
         "welcome": "💛 HABIB UC BOT\n\nBi xêr hatî! Ji kerema xwe pakêtek UC hilbijêre.\n\nMODA DEMO: Dayîna rastîn an radestkirina UC tune ye.",
         "packages": "Ji kerema xwe pakêtek UC hilbijêre:",
+        "commission_button": "🤝 Hevkariya Komîsyonê",
         "player_id": "Nasnameya PUBG Mobile bişîne (5-20 hejmar).\nJi bo betalkirinê /cancel binivîse.",
         "invalid_id": "Ji kerema xwe nasnameyek bi 5 heta 20 hejmaran bişîne.",
         "order": "📋 KURTEYA SIPARÎŞÊ\n\nPakêt: {package}\nBihayê: ${price}\nNasnameya PUBG: {player_id}\nDaxistin: 0%\n\nTu dikarî derbasî ekrana demo bibî.",
@@ -727,6 +732,7 @@ def main_keyboard(context):
         rows.append(row)
 
     rows.extend([
+        [InlineKeyboardButton(tr(context, "commission_button"), callback_data="commission:info")],
         [
             InlineKeyboardButton(
                 tr(context, "my_orders"), callback_data="orders:mine"
@@ -1817,7 +1823,7 @@ async def callback_handler(update, context):
                     tr(context, "finish"),
                     url=f"https://akbabamuhammedhabib-crypto.github.io/habib-uc-bot/payment.html?lang={lang}"
                 )],
-                [InlineKeyboardButton("🤝 Komisyon Ortaklığı", callback_data="commission:info")],
+                [InlineKeyboardButton(tr(context, "commission_button"), callback_data="commission:info")],
                 [InlineKeyboardButton(
                     tr(context, "manual_payment"),
                     callback_data="payment:manual_demo",
