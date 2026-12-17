@@ -1,4 +1,5 @@
 import os
+import asyncio
 import threading
 import sqlite3
 import logging
@@ -165,6 +166,8 @@ async def post_init(application: Application):
     log.info("Telegram bot started.")
 
 def run_bot():
+    # Flask runs in the main thread; create a dedicated event loop for Telegram polling.
+    asyncio.set_event_loop(asyncio.new_event_loop())
     if not TOKEN:
         log.warning("BOT_TOKEN is missing; health endpoint remains available.")
         return
