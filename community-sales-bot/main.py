@@ -1,4 +1,5 @@
 import os
+import asyncio
 import threading
 import sqlite3
 import logging
@@ -22,6 +23,12 @@ def db():
         user_id INTEGER NOT NULL, username TEXT, pubg_id TEXT NOT NULL,
         package TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Talep alındı',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS media_submissions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL, username TEXT, media_type TEXT NOT NULL,
+        file_id TEXT NOT NULL, source_message_id INTEGER NOT NULL,
+        related_order_id INTEGER, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )""")
     return conn
 
@@ -111,6 +118,43 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif q.data == "info":
         await q.message.reply_text("Bu sürüm yalnızca talep kaydı içindir. Gerçek ödeme, dekont ve finansal işlemler etkin değildir.")
 
+async def media_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.message
+    user = update.effective_user
+    if message.photo:
+        media_type = "photo"
+        file_id = message.photo[-1].file_id
+    elif message.document:
+        mime = (message.document.mime_type or "").lower()
+        if not (mime.startswith("image/") or mime == "application/pdf"):
+            await message.reply_text("Yalnızca görsel (JPG, PNG vb.) veya PDF dekont gönderebilirsiniz.")
+            return
+        media_type = "document"
+        file_id = message.document.file_id
+    else:
+        return
+
+    with db() as conn:
+        latest = conn.execute("SELECT id FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 1", (user.id,)).fetchone()
+        related_order_id = latest[0] if latest else None
+        cur = conn.execute("INSERT INTO media_submissions (user_id,username,media_type,file_id,source_message_id,related_order_id) VALUES(?,?,?,?,?,?)",
+                           (user.id, user.username, media_type, file_id, message.message_id, related_order_id))
+        media_id = cur.lastrowid
+
+    media_label = "PDF" if media_type == "document" and message.document.mime_type == "application/pdf" else "Görsel"
+    details = ("📩 YENİ DEKONT / GÖRSEL\nKayıt No: #" + str(media_id) +
+               "\nTelegram ID: " + str(user.id) + "\nKullanıcı: @" + (user.username or "-") +
+               "\nİlgili son talep: #" + (str(related_order_id) if related_order_id else "-") +
+               "\nTür: " + media_label)
+    try:
+        await context.bot.send_message(ADMIN_ID, details)
+        await context.bot.copy_message(chat_id=ADMIN_ID, from_chat_id=message.chat_id, message_id=message.message_id)
+        await message.reply_text("Görsel/dekont kaydedildi ve yöneticiye iletildi.")
+    except Exception as exc:
+        log.exception("Media forwarding failed: %s", exc)
+        await message.reply_text("Gönderi kaydedildi ancak yöneticiye iletilemedi. Lütfen daha sonra tekrar deneyin.")
+
+
 async def text_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     step = context.user_data.get("step")
     value = (update.message.text or "").strip()
@@ -177,6 +221,7 @@ def run_bot():
     application.add_handler(CommandHandler("status", status))
     application.add_handler(CallbackQueryHandler(package_button, pattern=r"^pkg:"))
     application.add_handler(CallbackQueryHandler(buttons))
+    application.add_handler(MessageHandler(filters.PHOTO | filters.Document.ALL, media_message))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_message))
     application.run_polling(drop_pending_updates=True)
 
