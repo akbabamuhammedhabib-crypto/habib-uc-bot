@@ -50,6 +50,39 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
+async def command_adminnapyiyor(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.effective_message.reply_text(away_message)
+
+
+async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+    chat = update.effective_chat
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT id, media_type, file_id, source_message_id, created_at FROM media_submissions WHERE user_id=? ORDER BY id DESC LIMIT 10",
+            (user.id,)
+        ).fetchall()
+    summary = (
+        "📥 KULLANICI KAYDI İLETİLDİ"
+        f"\nTelegram ID: {user.id}"
+        f"\nKullanıcı: @{user.username or '-'}"
+        f"\nAd: {user.full_name}"
+        f"\nKaynak grup/sohbet ID: {chat.id}"
+        f"\nKayıtlı görsel sayısı (son 10): {len(rows)}"
+    )
+    await context.bot.send_message(ADMIN_ID, summary)
+    for row in rows:
+        try:
+            await context.bot.send_message(
+                ADMIN_ID,
+                f"Medya kaydı #{row[0]} | Tür: {row[1]} | Mesaj ID: {row[3]} | Tarih: {row[4]}"
+            )
+            await context.bot.send_photo(ADMIN_ID, row[2]) if row[1] == "photo" else await context.bot.send_document(ADMIN_ID, row[2])
+        except Exception as exc:
+            log.warning("Could not forward archived media %s: %s", row[0], exc)
+    await update.effective_message.reply_text("Kaydın yöneticiye iletildi.")
+
+
 async def command_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.effective_user.id == ADMIN_ID:
         await update.message.reply_text(away_message)
@@ -223,6 +256,8 @@ def run_bot():
     application = Application.builder().token(TOKEN).post_init(post_init).build()
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("admin", command_admin))
+    application.add_handler(CommandHandler("adminnapiyor", command_adminnapyiyor))
+    application.add_handler(CommandHandler("kaydimilet", command_kaydimilet))
     application.add_handler(CommandHandler("id", command_id))
     application.add_handler(CommandHandler("status", status))
     application.add_handler(CallbackQueryHandler(package_button, pattern=r"^pkg:"))
