@@ -13,7 +13,7 @@ TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "8584344458"))
 DB_PATH = os.getenv("DB_PATH", "/tmp/habib_orders.db")
 PACKAGES = ["60 UC", "325 UC", "660 UC", "1800 UC", "3850 UC", "8100 UC"]
-away_message = "Şu anda müsait değilim. Uygun olduğumda sipariş talebinizle ilgileneceğim."
+away_message = "Admin uyuyor. Adminin işi var ve şu anda müsait değil. Admin birazdan gelecek. Admin gelince size yükleme yapacak."
 app = Flask(__name__)
 
 def db():
@@ -155,6 +155,12 @@ async def media_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await message.reply_text("Gönderi kaydedildi ancak yöneticiye iletilemedi. Lütfen daha sonra tekrar deneyin.")
 
 
+async def group_auto_reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.effective_message
+    if message:
+        await message.reply_text(away_message)
+
+
 async def text_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     step = context.user_data.get("step")
     value = (update.message.text or "").strip()
@@ -222,6 +228,7 @@ def run_bot():
     application.add_handler(CallbackQueryHandler(package_button, pattern=r"^pkg:"))
     application.add_handler(CallbackQueryHandler(buttons))
     application.add_handler(MessageHandler(filters.PHOTO | filters.Document.ALL, media_message))
+    application.add_handler(MessageHandler(filters.ChatType.GROUPS & filters.TEXT & ~filters.COMMAND, group_auto_reply))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_message))
     application.run_polling(drop_pending_updates=True)
 
