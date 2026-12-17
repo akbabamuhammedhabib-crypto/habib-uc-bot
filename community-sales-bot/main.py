@@ -12,43 +12,30 @@ log = logging.getLogger("habib-community-bot")
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "8584344458"))
 DB_PATH = os.getenv("DB_PATH", "/tmp/habib_community.db")
-AWAY_MESSAGE = (
-    "Admin uyuyor. Adminin işi var. Admin şu anda müsait değil. "
-    "Admin birazdan gelecek. Admin gelince size yükleme yapacak."
-)
+AWAY_MESSAGE = "Admin şu an müsait değil."
 app = Flask(__name__)
 
 
 def db():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("""CREATE TABLE IF NOT EXISTS group_users (
-        user_id INTEGER NOT NULL,
-        username TEXT,
-        full_name TEXT,
-        chat_id INTEGER NOT NULL,
-        chat_title TEXT,
+        user_id INTEGER NOT NULL, username TEXT, full_name TEXT,
+        chat_id INTEGER NOT NULL, chat_title TEXT,
         last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (user_id, chat_id)
     )""")
     conn.execute("""CREATE TABLE IF NOT EXISTS group_media (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        username TEXT,
-        full_name TEXT,
-        chat_id INTEGER NOT NULL,
-        chat_title TEXT,
-        message_id INTEGER NOT NULL,
-        media_type TEXT NOT NULL,
-        file_id TEXT NOT NULL,
-        caption TEXT,
+        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+        username TEXT, full_name TEXT, chat_id INTEGER NOT NULL,
+        chat_title TEXT, message_id INTEGER NOT NULL, media_type TEXT NOT NULL,
+        file_id TEXT NOT NULL, caption TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )""")
     return conn
 
 
 def record_group_user(update: Update):
-    user = update.effective_user
-    chat = update.effective_chat
+    user, chat = update.effective_user, update.effective_chat
     if not user or not chat or chat.type not in ("group", "supergroup"):
         return
     with db() as conn:
@@ -73,32 +60,25 @@ async def command_adminnapiyor(update: Update, context: ContextTypes.DEFAULT_TYP
 
 
 async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user = update.effective_user
-    chat = update.effective_chat
+    user, chat = update.effective_user, update.effective_chat
     if not user or not chat:
         return
     if chat.type not in ("group", "supergroup"):
         await update.effective_message.reply_text("Bu komut grupta kullanılmak için tasarlandı.")
         return
-
     with db() as conn:
         rows = conn.execute(
             """SELECT id, chat_title, message_id, media_type, file_id, caption, created_at
-               FROM group_media WHERE user_id=? ORDER BY id DESC LIMIT 10""",
-            (user.id,)
+               FROM group_media WHERE user_id=? ORDER BY id DESC LIMIT 10""", (user.id,)
         ).fetchall()
         user_count = conn.execute(
             "SELECT COUNT(*) FROM group_users WHERE user_id=?", (user.id,)
         ).fetchone()[0]
-
     summary = (
         "📥 KULLANICI KAYDI İLETİLDİ"
-        f"\nTelegram ID: {user.id}"
-        f"\nKullanıcı: @{user.username or '-'}"
-        f"\nAd: {user.full_name}"
-        f"\nKomutun kullanıldığı grup: {chat.title or chat.id}"
-        f"\nKayıtlı olduğu grup sayısı: {user_count}"
-        f"\nArşivlenen görsel (son 10): {len(rows)}"
+        f"\nTelegram ID: {user.id}\nKullanıcı: @{user.username or '-'}"
+        f"\nAd: {user.full_name}\nGrup: {chat.title or chat.id}"
+        f"\nKayıtlı grup sayısı: {user_count}\nArşivlenen görsel (son 10): {len(rows)}"
     )
     try:
         await context.bot.send_message(chat_id=ADMIN_ID, text=summary)
@@ -111,33 +91,24 @@ async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE)
                 await context.bot.send_photo(chat_id=ADMIN_ID, photo=row[4], caption=(row[5] or "")[:900])
             else:
                 await context.bot.send_document(chat_id=ADMIN_ID, document=row[4], caption=(row[5] or "")[:900])
-        await update.effective_message.reply_text("Kaydın ve arşivlenen son 10 görselin yöneticiye iletildi.")
+        await update.effective_message.reply_text("Kayıtların yöneticiye iletildi.")
     except Exception:
         log.exception("Could not send user archive to admin")
-        await update.effective_message.reply_text(
-            "Kayıt yöneticiye gönderilemedi. Yönetici botla özel sohbeti başlatmış olmalı."
-        )
+        await update.effective_message.reply_text("Kayıt yöneticiye gönderilemedi. Yönetici botla özel sohbeti başlatmalı.")
 
 
 async def group_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    message = update.effective_message
-    user = update.effective_user
-    chat = update.effective_chat
+    message, user, chat = update.effective_message, update.effective_user, update.effective_chat
     if not message or not user or not chat or chat.type not in ("group", "supergroup"):
         return
     record_group_user(update)
-
-    media_type = None
-    file_id = None
+    media_type, file_id = None, None
     if message.photo:
-        media_type = "photo"
-        file_id = message.photo[-1].file_id
+        media_type, file_id = "photo", message.photo[-1].file_id
     elif message.document and (message.document.mime_type or "").lower().startswith("image/"):
-        media_type = "document"
-        file_id = message.document.file_id
+        media_type, file_id = "document", message.document.file_id
     if not file_id:
         return
-
     with db() as conn:
         cur = conn.execute(
             """INSERT INTO group_media
@@ -147,25 +118,18 @@ async def group_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
              message.message_id, media_type, file_id, message.caption or "")
         )
         media_id = cur.lastrowid
-
     try:
         await context.bot.send_message(
             ADMIN_ID,
             f"🖼️ Yeni grup görseli kaydedildi\nKayıt: #{media_id}\nTelegram ID: {user.id}"
             f"\nKullanıcı: @{user.username or '-'}\nGrup: {chat.title or chat.id}"
         )
-        await context.bot.copy_message(
-            chat_id=ADMIN_ID, from_chat_id=chat.id, message_id=message.message_id
-        )
+        await context.bot.copy_message(chat_id=ADMIN_ID, from_chat_id=chat.id, message_id=message.message_id)
     except Exception:
         log.exception("Admin media notification failed")
 
 
 async def group_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    message = update.effective_message
-    chat = update.effective_chat
-    if not message or not chat or chat.type not in ("group", "supergroup"):
-        return
     record_group_user(update)
 
 
