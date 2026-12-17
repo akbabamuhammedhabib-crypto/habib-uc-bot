@@ -1,5 +1,4 @@
 import os
-import asyncio
 import threading
 import sqlite3
 import logging
@@ -182,6 +181,9 @@ def run_bot():
     application.run_polling(drop_pending_updates=True)
 
 if __name__ == "__main__":
-    threading.Thread(target=run_bot, daemon=True).start()
     port = int(os.getenv("PORT", "10000"))
-    app.run(host="0.0.0.0", port=port)
+    threading.Thread(
+        target=lambda: app.run(host="0.0.0.0", port=port, use_reloader=False),
+        daemon=True,
+    ).start()
+    run_bot()
