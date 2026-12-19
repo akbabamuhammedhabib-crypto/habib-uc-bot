@@ -207,10 +207,37 @@ async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE)
         )
 
 
+async def command_arsivdurum(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat, user = update.effective_chat, update.effective_user
+    if not chat or not user or user.id != ADMIN_ID:
+        return
+    with db() as conn:
+        setting = conn.execute(
+            "SELECT enabled FROM archive_settings WHERE chat_id=?", (chat.id,)
+        ).fetchone()
+        count = conn.execute(
+            "SELECT COUNT(*) FROM group_archive WHERE chat_id=?", (chat.id,)
+        ).fetchone()[0]
+    enabled = bool(setting and setting[0] == 1)
+    await update.effective_message.reply_text(
+        "🗂 ARŞİV DURUMU"
+        f"\\nGrup ID: {chat.id}"
+        f"\\nArşiv: {'AÇIK' if enabled else 'KAPALI'}"
+        f"\\nKaydedilen mesaj: {count}"
+        f"\\nRapor grubu: {'AYARLI' if REPORT_CHAT_ID is not None else 'AYARLI DEĞİL'}"
+    )
+
+
 async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message, user, chat = update.effective_message, update.effective_user, update.effective_chat
+    log.info(
+        "Group message update received: chat_id=%s message_id=%s user_id=%s",
+        chat.id if chat else None, message.message_id if message else None,
+        user.id if user else None
+    )
     if (not message or not user or user.is_bot or not chat
             or chat.type not in ("group", "supergroup")):
+        log.info("Group update ignored by basic message checks.")
         return
     # Do not archive the destination report group or create a forwarding loop.
     if REPORT_CHAT_ID is not None and chat.id == REPORT_CHAT_ID:
@@ -222,7 +249,9 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
             "SELECT enabled FROM archive_settings WHERE chat_id=?", (chat.id,)
         ).fetchone()
     if not setting or setting[0] != 1:
+        log.warning("Group message not archived: archive disabled for chat_id=%s", chat.id)
         return
+    log.info("Archiving group message: chat_id=%s message_id=%s", chat.id, message.message_id)
     kind = message_type(message)
     body = message.text or message.caption or ""
     shared_phone = None
@@ -323,8 +352,9 @@ def run_bot():
     application.add_handler(CommandHandler("kaydimilet", command_kaydimilet))
     application.add_handler(CommandHandler("arsivbaslat", command_arsivbaslat))
     application.add_handler(CommandHandler("arsivdur", command_arsivdur))
+    application.add_handler(CommandHandler("arsivdurum", command_arsivdurum))
     application.add_handler(MessageHandler(
-        filters.ChatType.GROUPS, archive_group_message
+        filters.UpdateType.MESSAGE & filters.ChatType.GROUPS, archive_group_message
     ))
     application.add_handler(MessageHandler(
         filters.UpdateType.CHANNEL_POST, archive_channel_post
