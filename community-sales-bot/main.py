@@ -267,9 +267,18 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
 
 async def archive_channel_post(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message = update.channel_post
-    if not message or not message.chat or REPORT_CHAT_ID is None:
+    if not message or not message.chat:
+        log.warning("Channel update received without a channel_post/chat.")
+        return
+    log.info(
+        "Channel post received: chat_id=%s expected_channel_id=%s report_chat_configured=%s",
+        message.chat.id, CHANNEL_CHAT_ID, REPORT_CHAT_ID is not None
+    )
+    if REPORT_CHAT_ID is None:
+        log.error("Channel post not archived: REPORT_CHAT_ID is missing.")
         return
     if CHANNEL_CHAT_ID is None or message.chat.id != CHANNEL_CHAT_ID:
+        log.warning("Channel post ignored because CHANNEL_CHAT_ID does not match.")
         return
     # Channel posts are attributed to the channel; individual phone numbers
     # and personal sender IDs are not exposed by Telegram for ordinary posts.
@@ -320,7 +329,10 @@ def run_bot():
     application.add_handler(MessageHandler(
         filters.UpdateType.CHANNEL_POST, archive_channel_post
     ))
-    application.run_polling(drop_pending_updates=True)
+    application.run_polling(
+        drop_pending_updates=True,
+        allowed_updates=Update.ALL_TYPES
+    )
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "10000"))
