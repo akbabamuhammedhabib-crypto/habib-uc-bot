@@ -36,6 +36,9 @@ def db():
         UNIQUE(chat_id, message_id)
     )""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_group_archive_user ON group_archive(user_id, id)")
+    conn.execute("""CREATE TABLE IF NOT EXISTS archive_settings (
+        chat_id INTEGER PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0
+    )""")
     return conn
 
 
@@ -87,6 +90,40 @@ def health():
 
 async def command_adminnapiyor(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(AWAY_MESSAGE)
+
+
+async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat, user = update.effective_chat, update.effective_user
+    if not chat or chat.type not in ("group", "supergroup") or not user or user.id != ADMIN_ID:
+        await update.effective_message.reply_text("Bu komutu yalnızca yönetici grup içinde kullanabilir.")
+        return
+    if REPORT_CHAT_ID is None:
+        await update.effective_message.reply_text("Önce Render ortam değişkenlerine REPORT_CHAT_ID eklenmeli.")
+        return
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO archive_settings(chat_id, enabled) VALUES(?,1) "
+            "ON CONFLICT(chat_id) DO UPDATE SET enabled=1", (chat.id,)
+        )
+    await update.effective_message.reply_text(
+        "Bilgilendirme: Bu gruptaki mesajlar ve paylaşılan medya, yönetim ve destek amacıyla "
+        "arşivlenip HABIB COMMUNITY rapor grubuna aktarılacaktır. Kayıt istemeyen üyeler "
+        "paylaşım yapmadan önce grup yöneticisiyle iletişime geçebilir. Arşivleme yönetici "
+        "/arsivdur komutunu kullanana kadar açıktır."
+    )
+
+
+async def command_arsivdur(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    chat, user = update.effective_chat, update.effective_user
+    if not chat or chat.type not in ("group", "supergroup") or not user or user.id != ADMIN_ID:
+        await update.effective_message.reply_text("Bu komutu yalnızca yönetici grup içinde kullanabilir.")
+        return
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO archive_settings(chat_id, enabled) VALUES(?,0) "
+            "ON CONFLICT(chat_id) DO UPDATE SET enabled=0", (chat.id,)
+        )
+    await update.effective_message.reply_text("Grup arşivlemesi durduruldu.")
 
 
 async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -147,6 +184,12 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
         return
 
     record_group_user(update)
+    with db() as conn:
+        setting = conn.execute(
+            "SELECT enabled FROM archive_settings WHERE chat_id=?", (chat.id,)
+        ).fetchone()
+    if not setting or setting[0] != 1:
+        return
     kind = message_type(message)
     body = message.text or message.caption or ""
     with db() as conn:
@@ -197,6 +240,8 @@ def run_bot():
     application = Application.builder().token(TOKEN).post_init(post_init).build()
     application.add_handler(CommandHandler("adminnapiyor", command_adminnapiyor))
     application.add_handler(CommandHandler("kaydimilet", command_kaydimilet))
+    application.add_handler(CommandHandler("arsivbaslat", command_arsivbaslat))
+    application.add_handler(CommandHandler("arsivdur", command_arsivdur))
     application.add_handler(MessageHandler(
         filters.ChatType.GROUPS & ~filters.COMMAND, archive_group_message
     ))
