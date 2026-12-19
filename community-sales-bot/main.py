@@ -317,9 +317,10 @@ def run_bot():
     application.add_handler(MessageHandler(
         filters.ChatType.GROUPS, archive_group_message
     ))
+    application.add_handler(MessageHandler(
+        filters.UpdateType.CHANNEL_POST, archive_channel_post
+    ))
     application.run_polling(drop_pending_updates=True)
-
-    application.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, archive_channel_post))
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "10000"))
