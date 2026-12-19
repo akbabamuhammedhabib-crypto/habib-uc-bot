@@ -217,10 +217,10 @@ async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE
         await update.effective_message.delete()
     except Exception:
         log.warning("Could not delete /arsivbaslat command; grant bot delete-message permission.")
-    await update.effective_message.chat.send_message(
+    await context.bot.send_message(chat_id=chat.id, text=(
         "BİLGİLENDİRME: Bu gruptaki mesajlar ve medya, arşivleme amacıyla bot yöneticisinin özel sohbetine aktarılır. Telefon numarası yalnızca kullanıcı kendi numarasını gönüllü paylaşırsa alınır. Arşivleme /arsivdur komutuna kadar açıktır.\n\n"
         "NOTICE: Messages and media in this group are archived to the bot admin's private chat. Phone numbers are collected only when users voluntarily share their own contact. Archiving remains active until /arsivdur is used."
-    )
+    ))
     await hide_admin_command_and_notify(update, context, f"🗂 Arşiv başlatıldı.\nGrup: {chat.title or chat.id}\nGrup ID: {chat.id}")
 
 
