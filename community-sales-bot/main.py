@@ -106,6 +106,11 @@ def health():
     })
 
 
+async def command_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if update.effective_message:
+        await update.effective_message.reply_text("HABIB COMMUNITY arşiv botu aktif. Grup arşivi yalnızca yönetici tarafından başlatıldığında çalışır.")
+
+
 async def command_adminnapiyor(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(AWAY_MESSAGE)
 
@@ -149,7 +154,7 @@ async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE
         )
     await update.effective_message.reply_text(
         "Bilgilendirme: Bu gruptaki mesajlar ve paylaşılan medya, yönetim ve destek amacıyla "
-        "arşivlenip HABIB COMMUNITY rapor grubuna aktarılacaktır. Kayıt istemeyen üyeler "
+        "arşivlenip bot yöneticisinin Telegram özel sohbetine aktarılacaktır. Telefon numarası yalnızca kullanıcı kendi iletişim bilgisini gönüllü olarak paylaşırsa kaydedilir. Kayıt istemeyen üyeler "
         "paylaşım yapmadan önce grup yöneticisiyle iletişime geçebilir. Arşivleme yönetici "
         "/arsivdur komutunu kullanana kadar açıktır."
     )
@@ -186,7 +191,7 @@ async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE)
             "SELECT COUNT(*) FROM group_users WHERE user_id=?", (user.id,)
         ).fetchone()[0]
 
-    destination = REPORT_CHAT_ID or ADMIN_ID
+    destination = ADMIN_ID
     summary = (
         "📥 KULLANICI KAYDI İLETİLDİ"
         f"\nTelegram ID: {user.id}"
@@ -276,6 +281,11 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
     if message.contact and message.contact.user_id == user.id:
         shared_phone = message.contact.phone_number
     with db() as conn:
+        saved_phone = conn.execute(
+            "SELECT phone_number FROM group_users WHERE user_id=? AND chat_id=?", (user.id, chat.id)
+        ).fetchone()
+        if not shared_phone and saved_phone:
+            shared_phone = saved_phone[0]
         conn.execute(
             """INSERT OR IGNORE INTO group_archive
                (user_id, username, full_name, phone_number, chat_id, chat_title,
@@ -284,10 +294,6 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
             (user.id, user.username, user.full_name, shared_phone, chat.id, chat.title or "",
              message.message_id, kind, body)
         )
-
-    if REPORT_CHAT_ID is None:
-        log.warning("REPORT_CHAT_ID is not configured; group archive is local only.")
-        return
 
     details = (
         "🗂 HABIB COMMUNITY | MESAJ BİLGİSİ"
@@ -302,9 +308,9 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
         "\nOrijinal mesaj/medya hemen aşağıdadır."
     )
     try:
-        await context.bot.send_message(chat_id=REPORT_CHAT_ID, text=details)
+        await context.bot.send_message(chat_id=ADMIN_ID, text=details)
         await context.bot.copy_message(
-            chat_id=REPORT_CHAT_ID,
+            chat_id=ADMIN_ID,
             from_chat_id=chat.id,
             message_id=message.message_id
         )
@@ -340,9 +346,9 @@ async def archive_channel_post(update: Update, context: ContextTypes.DEFAULT_TYP
         "\nOrijinal kanal gönderisi hemen aşağıdadır."
     )
     try:
-        await context.bot.send_message(chat_id=REPORT_CHAT_ID, text=details)
+        await context.bot.send_message(chat_id=ADMIN_ID, text=details)
         await context.bot.copy_message(
-            chat_id=REPORT_CHAT_ID,
+            chat_id=ADMIN_ID,
             from_chat_id=message.chat.id,
             message_id=message.message_id
         )
@@ -362,6 +368,7 @@ def run_bot():
         log.warning("BOT_TOKEN is missing; health endpoint remains available.")
         return
     application = Application.builder().token(TOKEN).post_init(post_init).build()
+    application.add_handler(CommandHandler("start", command_start))
     application.add_handler(CommandHandler("adminnapiyor", command_adminnapiyor))
     application.add_handler(CommandHandler("grupid", command_grupid))
     application.add_handler(MessageHandler(
