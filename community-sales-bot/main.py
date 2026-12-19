@@ -106,6 +106,13 @@ async def command_adminnapiyor(update: Update, context: ContextTypes.DEFAULT_TYP
     await update.effective_message.reply_text(AWAY_MESSAGE)
 
 
+async def command_grupid(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user, chat = update.effective_user, update.effective_chat
+    if not user or user.id != ADMIN_ID or not chat:
+        return
+    await update.effective_message.reply_text(f"Bu grubun ID'si: {chat.id}")
+
+
 async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat, user = update.effective_chat, update.effective_user
     if not chat or chat.type not in ("group", "supergroup") or not user or user.id != ADMIN_ID:
@@ -259,11 +266,12 @@ def run_bot():
         return
     application = Application.builder().token(TOKEN).post_init(post_init).build()
     application.add_handler(CommandHandler("adminnapiyor", command_adminnapiyor))
+    application.add_handler(CommandHandler("grupid", command_grupid))
     application.add_handler(CommandHandler("kaydimilet", command_kaydimilet))
     application.add_handler(CommandHandler("arsivbaslat", command_arsivbaslat))
     application.add_handler(CommandHandler("arsivdur", command_arsivdur))
     application.add_handler(MessageHandler(
-        filters.ChatType.GROUPS & ~filters.COMMAND, archive_group_message
+        filters.ChatType.GROUPS, archive_group_message
     ))
     application.run_polling(drop_pending_updates=True)
 
