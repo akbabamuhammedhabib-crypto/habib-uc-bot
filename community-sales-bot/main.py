@@ -14,6 +14,8 @@ TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "8584344458"))
 REPORT_CHAT_ID_RAW = os.getenv("REPORT_CHAT_ID", "").strip()
 REPORT_CHAT_ID = int(REPORT_CHAT_ID_RAW) if REPORT_CHAT_ID_RAW else None
+CHANNEL_CHAT_ID_RAW = os.getenv("CHANNEL_CHAT_ID", "").strip()
+CHANNEL_CHAT_ID = int(CHANNEL_CHAT_ID_RAW) if CHANNEL_CHAT_ID_RAW else None
 DB_PATH = os.getenv("DB_PATH", "/tmp/habib_community.db")
 AWAY_MESSAGE = "Admin şu an müsait değil."
 app = Flask(__name__)
@@ -263,6 +265,35 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
         log.exception("Could not copy group message to report group")
 
 
+async def archive_channel_post(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = update.channel_post
+    if not message or not message.chat or REPORT_CHAT_ID is None:
+        return
+    if CHANNEL_CHAT_ID is None or message.chat.id != CHANNEL_CHAT_ID:
+        return
+    # Channel posts are attributed to the channel; individual phone numbers
+    # and personal sender IDs are not exposed by Telegram for ordinary posts.
+    kind = message_type(message)
+    details = (
+        "🗂 HABIB COMMUNITY | KANAL GÖNDERİSİ"
+        f"\nKanal: {message.chat.title or message.chat.id}"
+        f"\nKanal ID: {message.chat.id}"
+        f"\nGönderi ID: {message.message_id}"
+        f"\nTarih: {message.date.isoformat() if message.date else '-'}"
+        f"\nTür: {kind}"
+        "\nOrijinal kanal gönderisi hemen aşağıdadır."
+    )
+    try:
+        await context.bot.send_message(chat_id=REPORT_CHAT_ID, text=details)
+        await context.bot.copy_message(
+            chat_id=REPORT_CHAT_ID,
+            from_chat_id=message.chat.id,
+            message_id=message.message_id
+        )
+    except Exception:
+        log.exception("Could not copy channel post to report group")
+
+
 async def post_init(application: Application):
     log.info("HABIB COMMUNITY group archive bot started.")
     if REPORT_CHAT_ID is None:
@@ -288,6 +319,7 @@ def run_bot():
     ))
     application.run_polling(drop_pending_updates=True)
 
+    application.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, archive_channel_post))
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "10000"))
