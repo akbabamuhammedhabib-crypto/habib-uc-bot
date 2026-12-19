@@ -8,6 +8,8 @@ from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
 
 logging.basicConfig(level=logging.INFO)
+# Keep bot tokens out of routine HTTP request logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("habib-community-bot")
 
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
@@ -133,6 +135,13 @@ async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE
     if REPORT_CHAT_ID is None:
         await update.effective_message.reply_text("Önce Render ortam değişkenlerine REPORT_CHAT_ID eklenmeli.")
         return
+    if REPORT_CHAT_ID == chat.id:
+        await update.effective_message.reply_text(
+            "HATA: REPORT_CHAT_ID kaynak grubun ID'siyle aynı. "
+            "Arşiv için ayrı bir rapor grubu oluşturup onun ID'sini REPORT_CHAT_ID olarak gir."
+        )
+        log.error("Archive start rejected: report group equals source group (%s)", chat.id)
+        return
     with db() as conn:
         conn.execute(
             "INSERT INTO archive_settings(chat_id, enabled) VALUES(?,1) "
@@ -225,6 +234,8 @@ async def command_arsivdurum(update: Update, context: ContextTypes.DEFAULT_TYPE)
         f"\\nArşiv: {'AÇIK' if enabled else 'KAPALI'}"
         f"\\nKaydedilen mesaj: {count}"
         f"\\nRapor grubu: {'AYARLI' if REPORT_CHAT_ID is not None else 'AYARLI DEĞİL'}"
+        f"\\nRapor grubu ID: {REPORT_CHAT_ID if REPORT_CHAT_ID is not None else '-'}"
+        f"\\nHedef kontrolü: {'HATALI (kaynak grupla aynı)' if REPORT_CHAT_ID == chat.id else 'AYRI GRUP'}"
     )
 
 
@@ -239,10 +250,17 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
             or chat.type not in ("group", "supergroup")):
         log.info("Group update ignored by basic message checks.")
         return
-    # Do not archive the destination report group or create a forwarding loop.
+    # Never archive the destination report group; that would create a forwarding loop.
     if REPORT_CHAT_ID is not None and chat.id == REPORT_CHAT_ID:
+        log.error(
+            "ARCHIVE BLOCKED: REPORT_CHAT_ID equals source chat_id=%s. "
+            "Set REPORT_CHAT_ID to a separate report group's numeric ID.",
+            chat.id
+        )
         return
 
+    log.info("Archive routing check: source_chat_id=%s report_chat_id=%s",
+             chat.id, REPORT_CHAT_ID)
     record_group_user(update)
     with db() as conn:
         setting = conn.execute(
