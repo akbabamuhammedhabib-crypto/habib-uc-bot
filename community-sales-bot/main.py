@@ -4,8 +4,8 @@ import threading
 import sqlite3
 import logging
 from flask import Flask, jsonify
-from telegram import Update
-from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters
 
 logging.basicConfig(level=logging.INFO)
 # Keep bot tokens out of routine HTTP request logs.
@@ -44,6 +44,13 @@ def db():
         columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
         if "phone_number" not in columns:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN phone_number TEXT")
+    conn.execute("""CREATE TABLE IF NOT EXISTS user_preferences (
+        user_id INTEGER PRIMARY KEY, language TEXT NOT NULL DEFAULT 'tr'
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS known_groups (
+        chat_id INTEGER PRIMARY KEY, title TEXT, first_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_group_archive_user ON group_archive(user_id, id)")
     conn.execute("""CREATE TABLE IF NOT EXISTS archive_settings (
         chat_id INTEGER PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0
@@ -106,13 +113,61 @@ def health():
     })
 
 
+def get_language(user_id):
+    with db() as conn:
+        row = conn.execute("SELECT language FROM user_preferences WHERE user_id=?", (user_id,)).fetchone()
+    return row[0] if row and row[0] in ("tr", "en") else "tr"
+
+
+def remember_group(chat):
+    if not chat or chat.type not in ("group", "supergroup"):
+        return
+    with db() as conn:
+        conn.execute(
+            """INSERT INTO known_groups(chat_id, title) VALUES(?,?)
+               ON CONFLICT(chat_id) DO UPDATE SET title=excluded.title, last_seen=CURRENT_TIMESTAMP""",
+            (chat.id, chat.title or "")
+        )
+
+
 async def command_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if update.effective_message:
-        await update.effective_message.reply_text("HABIB COMMUNITY arşiv botu aktif. Grup arşivi yalnızca yönetici tarafından başlatıldığında çalışır.")
+    message, user = update.effective_message, update.effective_user
+    if not message or not user:
+        return
+    keyboard = InlineKeyboardMarkup([[
+        InlineKeyboardButton("🇹🇷 Türkçe", callback_data="setlang_tr"),
+        InlineKeyboardButton("🇺🇸 English", callback_data="setlang_en")
+    ]])
+    await message.reply_text(
+        "🌐 HABIB COMMUNITY\\nLütfen dilinizi seçin / Please select your language:",
+        reply_markup=keyboard
+    )
+
+
+async def command_set_language(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    if not query or not query.from_user:
+        return
+    language = "en" if query.data == "setlang_en" else "tr"
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO user_preferences(user_id, language) VALUES(?,?) "
+            "ON CONFLICT(user_id) DO UPDATE SET language=excluded.language",
+            (query.from_user.id, language)
+        )
+    await query.answer("Language saved." if language == "en" else "Dil kaydedildi.")
+    await query.edit_message_text(
+        "HABIB COMMUNITY archive bot is active. An admin must enable archiving in each group."
+        if language == "en" else
+        "HABIB COMMUNITY arşiv botu aktif. Her grupta arşivlemeyi yönetici başlatmalıdır."
+    )
 
 
 async def command_adminnapiyor(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.effective_message.reply_text(AWAY_MESSAGE)
+    lang = get_language(update.effective_user.id) if update.effective_user else "tr"
+    await update.effective_message.reply_text(
+        "The admin is currently unavailable." if lang == "en" else AWAY_MESSAGE
+    )
 
 
 async def command_kanalid(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -137,26 +192,15 @@ async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE
     if not chat or chat.type not in ("group", "supergroup") or not user or user.id != ADMIN_ID:
         await update.effective_message.reply_text("Bu komutu yalnızca yönetici grup içinde kullanabilir.")
         return
-    if REPORT_CHAT_ID is None:
-        await update.effective_message.reply_text("Önce Render ortam değişkenlerine REPORT_CHAT_ID eklenmeli.")
-        return
-    if REPORT_CHAT_ID == chat.id:
-        await update.effective_message.reply_text(
-            "HATA: REPORT_CHAT_ID kaynak grubun ID'siyle aynı. "
-            "Arşiv için ayrı bir rapor grubu oluşturup onun ID'sini REPORT_CHAT_ID olarak gir."
-        )
-        log.error("Archive start rejected: report group equals source group (%s)", chat.id)
-        return
+    remember_group(chat)
     with db() as conn:
         conn.execute(
             "INSERT INTO archive_settings(chat_id, enabled) VALUES(?,1) "
             "ON CONFLICT(chat_id) DO UPDATE SET enabled=1", (chat.id,)
         )
     await update.effective_message.reply_text(
-        "Bilgilendirme: Bu gruptaki mesajlar ve paylaşılan medya, yönetim ve destek amacıyla "
-        "arşivlenip bot yöneticisinin Telegram özel sohbetine aktarılacaktır. Telefon numarası yalnızca kullanıcı kendi iletişim bilgisini gönüllü olarak paylaşırsa kaydedilir. Kayıt istemeyen üyeler "
-        "paylaşım yapmadan önce grup yöneticisiyle iletişime geçebilir. Arşivleme yönetici "
-        "/arsivdur komutunu kullanana kadar açıktır."
+        "BİLGİLENDİRME: Bu gruptaki mesajlar ve medya, arşivleme amacıyla bot yöneticisinin özel sohbetine aktarılır. Telefon numarası yalnızca kullanıcı kendi numarasını gönüllü paylaşırsa alınır. Arşivleme /arsivdur komutuna kadar açıktır.\\n\\n"
+        "NOTICE: Messages and media in this group are archived to the bot admin's private chat. Phone numbers are collected only when users voluntarily share their own contact. Archiving remains active until /arsivdur is used."
     )
 
 
@@ -165,6 +209,7 @@ async def command_arsivdur(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not chat or chat.type not in ("group", "supergroup") or not user or user.id != ADMIN_ID:
         await update.effective_message.reply_text("Bu komutu yalnızca yönetici grup içinde kullanabilir.")
         return
+    remember_group(chat)
     with db() as conn:
         conn.execute(
             "INSERT INTO archive_settings(chat_id, enabled) VALUES(?,0) "
@@ -217,7 +262,7 @@ async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE)
     except Exception:
         log.exception("Could not send user archive")
         await update.effective_message.reply_text(
-            "Kayıt gönderilemedi. Rapor grubunun ID'sini ve botun gruptaki yetkisini kontrol edin."
+            "Kayıt gönderilemedi. Botu özelden /start ile başlattığını ve botun erişimini kontrol et."
         )
 
 
@@ -233,15 +278,17 @@ async def command_arsivdurum(update: Update, context: ContextTypes.DEFAULT_TYPE)
             "SELECT COUNT(*) FROM group_archive WHERE chat_id=?", (chat.id,)
         ).fetchone()[0]
     enabled = bool(setting and setting[0] == 1)
-    await update.effective_message.reply_text(
-        "🗂 ARŞİV DURUMU"
-        f"\\nGrup ID: {chat.id}"
-        f"\\nArşiv: {'AÇIK' if enabled else 'KAPALI'}"
-        f"\\nKaydedilen mesaj: {count}"
-        f"\\nRapor grubu: {'AYARLI' if REPORT_CHAT_ID is not None else 'AYARLI DEĞİL'}"
-        f"\\nRapor grubu ID: {REPORT_CHAT_ID if REPORT_CHAT_ID is not None else '-'}"
-        f"\\nHedef kontrolü: {'HATALI (kaynak grupla aynı)' if REPORT_CHAT_ID == chat.id else 'AYRI GRUP'}"
-    )
+    remember_group(chat)
+    lang = get_language(user.id)
+    if lang == "en":
+        status = ("🗂 ARCHIVE STATUS" f"\\nGroup ID: {chat.id}"
+                  f"\\nArchive: {'ON' if enabled else 'OFF'}"
+                  f"\\nSaved messages: {count}")
+    else:
+        status = ("🗂 ARŞİV DURUMU" f"\\nGrup ID: {chat.id}"
+                  f"\\nArşiv: {'AÇIK' if enabled else 'KAPALI'}"
+                  f"\\nKaydedilen mesaj: {count}")
+    await update.effective_message.reply_text(status)
 
 
 async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -255,17 +302,7 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
             or chat.type not in ("group", "supergroup")):
         log.info("Group update ignored by basic message checks.")
         return
-    # Never archive the destination report group; that would create a forwarding loop.
-    if REPORT_CHAT_ID is not None and chat.id == REPORT_CHAT_ID:
-        log.error(
-            "ARCHIVE BLOCKED: REPORT_CHAT_ID equals source chat_id=%s. "
-            "Set REPORT_CHAT_ID to a separate report group's numeric ID.",
-            chat.id
-        )
-        return
-
-    log.info("Archive routing check: source_chat_id=%s report_chat_id=%s",
-             chat.id, REPORT_CHAT_ID)
+    remember_group(chat)
     record_group_user(update)
     with db() as conn:
         setting = conn.execute(
@@ -369,6 +406,7 @@ def run_bot():
         return
     application = Application.builder().token(TOKEN).post_init(post_init).build()
     application.add_handler(CommandHandler("start", command_start))
+    application.add_handler(CallbackQueryHandler(command_set_language, pattern=r"^setlang_(tr|en)$"))
     application.add_handler(CommandHandler("adminnapiyor", command_adminnapiyor))
     application.add_handler(CommandHandler("grupid", command_grupid))
     application.add_handler(MessageHandler(
