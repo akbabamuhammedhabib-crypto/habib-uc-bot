@@ -22,19 +22,24 @@ app = Flask(__name__)
 def db():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("""CREATE TABLE IF NOT EXISTS group_users (
-        user_id INTEGER NOT NULL, username TEXT, full_name TEXT,
+        user_id INTEGER NOT NULL, username TEXT, full_name TEXT, phone_number TEXT,
         chat_id INTEGER NOT NULL, chat_title TEXT,
         last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (user_id, chat_id)
     )""")
     conn.execute("""CREATE TABLE IF NOT EXISTS group_archive (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL, username TEXT, full_name TEXT,
+        user_id INTEGER NOT NULL, username TEXT, full_name TEXT, phone_number TEXT,
         chat_id INTEGER NOT NULL, chat_title TEXT,
         message_id INTEGER NOT NULL, message_type TEXT NOT NULL,
         message_text TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         UNIQUE(chat_id, message_id)
     )""")
+    # Safe schema upgrades for databases created by earlier bot versions.
+    for table in ("group_users", "group_archive"):
+        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if "phone_number" not in columns:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN phone_number TEXT")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_group_archive_user ON group_archive(user_id, id)")
     conn.execute("""CREATE TABLE IF NOT EXISTS archive_settings (
         chat_id INTEGER PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0
@@ -46,14 +51,19 @@ def record_group_user(update: Update):
     user, chat = update.effective_user, update.effective_chat
     if not user or user.is_bot or not chat or chat.type not in ("group", "supergroup"):
         return
+    message = update.effective_message
+    shared_phone = None
+    if message and message.contact and message.contact.user_id == user.id:
+        shared_phone = message.contact.phone_number
     with db() as conn:
         conn.execute(
-            """INSERT INTO group_users(user_id, username, full_name, chat_id, chat_title, last_seen)
-               VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)
+            """INSERT INTO group_users(user_id, username, full_name, phone_number, chat_id, chat_title, last_seen)
+               VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP)
                ON CONFLICT(user_id, chat_id) DO UPDATE SET
                username=excluded.username, full_name=excluded.full_name,
+               phone_number=COALESCE(excluded.phone_number, group_users.phone_number),
                chat_title=excluded.chat_title, last_seen=CURRENT_TIMESTAMP""",
-            (user.id, user.username, user.full_name, chat.id, chat.title or "")
+            (user.id, user.username, user.full_name, shared_phone, chat.id, chat.title or "")
         )
 
 
@@ -74,6 +84,10 @@ def message_type(message):
         return "sticker"
     if message.animation:
         return "animation"
+    if message.contact:
+        return "contact"
+    if message.location or message.venue:
+        return "location"
     return "text"
 
 
@@ -192,13 +206,16 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
         return
     kind = message_type(message)
     body = message.text or message.caption or ""
+    shared_phone = None
+    if message.contact and message.contact.user_id == user.id:
+        shared_phone = message.contact.phone_number
     with db() as conn:
         conn.execute(
             """INSERT OR IGNORE INTO group_archive
-               (user_id, username, full_name, chat_id, chat_title,
+               (user_id, username, full_name, phone_number, chat_id, chat_title,
                 message_id, message_type, message_text)
-               VALUES(?,?,?,?,?,?,?,?)""",
-            (user.id, user.username, user.full_name, chat.id, chat.title or "",
+               VALUES(?,?,?,?,?,?,?,?,?)""",
+            (user.id, user.username, user.full_name, shared_phone, chat.id, chat.title or "",
              message.message_id, kind, body)
         )
 
@@ -207,13 +224,16 @@ async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TY
         return
 
     details = (
-        "🗂 HABIB COMMUNITY | YENİ GRUP KAYDI"
+        "🗂 HABIB COMMUNITY | MESAJ BİLGİSİ"
         f"\nGönderen: {user.full_name}"
         f"\nKullanıcı adı: @{user.username or '-'}"
         f"\nTelegram ID: {user.id}"
+        f"\nTelefon: {shared_phone or 'Paylaşılmadı'}"
         f"\nGrup: {chat.title or chat.id}"
-        f"\nMesaj türü: {kind}"
-        f"\nMesaj: {body[:2500] if body else '[Metin yok; ekli içerik aşağıda]'}"
+        f"\nMesaj ID: {message.message_id}"
+        f"\nTarih: {message.date.isoformat() if message.date else '-'}"
+        f"\nTür: {kind}"
+        "\nOrijinal mesaj/medya hemen aşağıdadır."
     )
     try:
         await context.bot.send_message(chat_id=REPORT_CHAT_ID, text=details)
