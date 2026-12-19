@@ -139,7 +139,7 @@ async def command_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         InlineKeyboardButton("🇺🇸 English", callback_data="setlang_en")
     ]])
     await message.reply_text(
-        "🌐 HABIB COMMUNITY\\nLütfen dilinizi seçin / Please select your language:",
+        "🌐 HABIB COMMUNITY\nLütfen dilinizi seçin / Please select your language:",
         reply_markup=keyboard
     )
 
@@ -199,7 +199,7 @@ async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE
             "ON CONFLICT(chat_id) DO UPDATE SET enabled=1", (chat.id,)
         )
     await update.effective_message.reply_text(
-        "BİLGİLENDİRME: Bu gruptaki mesajlar ve medya, arşivleme amacıyla bot yöneticisinin özel sohbetine aktarılır. Telefon numarası yalnızca kullanıcı kendi numarasını gönüllü paylaşırsa alınır. Arşivleme /arsivdur komutuna kadar açıktır.\\n\\n"
+        "BİLGİLENDİRME: Bu gruptaki mesajlar ve medya, arşivleme amacıyla bot yöneticisinin özel sohbetine aktarılır. Telefon numarası yalnızca kullanıcı kendi numarasını gönüllü paylaşırsa alınır. Arşivleme /arsivdur komutuna kadar açıktır.\n\n"
         "NOTICE: Messages and media in this group are archived to the bot admin's private chat. Phone numbers are collected only when users voluntarily share their own contact. Archiving remains active until /arsivdur is used."
     )
 
@@ -281,13 +281,13 @@ async def command_arsivdurum(update: Update, context: ContextTypes.DEFAULT_TYPE)
     remember_group(chat)
     lang = get_language(user.id)
     if lang == "en":
-        status = ("🗂 ARCHIVE STATUS" f"\\nGroup ID: {chat.id}"
-                  f"\\nArchive: {'ON' if enabled else 'OFF'}"
-                  f"\\nSaved messages: {count}")
+        status = ("🗂 ARCHIVE STATUS" f"\nGroup ID: {chat.id}"
+                  f"\nArchive: {'ON' if enabled else 'OFF'}"
+                  f"\nSaved messages: {count}")
     else:
-        status = ("🗂 ARŞİV DURUMU" f"\\nGrup ID: {chat.id}"
-                  f"\\nArşiv: {'AÇIK' if enabled else 'KAPALI'}"
-                  f"\\nKaydedilen mesaj: {count}")
+        status = ("🗂 ARŞİV DURUMU" f"\nGrup ID: {chat.id}"
+                  f"\nArşiv: {'AÇIK' if enabled else 'KAPALI'}"
+                  f"\nKaydedilen mesaj: {count}")
     await update.effective_message.reply_text(status)
 
 
