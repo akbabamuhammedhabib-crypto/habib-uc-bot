@@ -130,6 +130,20 @@ def remember_group(chat):
         )
 
 
+async def hide_admin_command_and_notify(update: Update, context: ContextTypes.DEFAULT_TYPE, text: str):
+    """Remove the admin's group command and send its result privately to the admin."""
+    message = update.effective_message
+    if message:
+        try:
+            await message.delete()
+        except Exception:
+            log.warning("Could not delete admin command; check bot's delete-message permission.")
+    try:
+        await context.bot.send_message(chat_id=ADMIN_ID, text=text)
+    except Exception:
+        log.exception("Could not send private admin command response; admin must start the bot with /start.")
+
+
 async def command_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message, user = update.effective_message, update.effective_user
     if not message or not user:
@@ -198,10 +212,16 @@ async def command_arsivbaslat(update: Update, context: ContextTypes.DEFAULT_TYPE
             "INSERT INTO archive_settings(chat_id, enabled) VALUES(?,1) "
             "ON CONFLICT(chat_id) DO UPDATE SET enabled=1", (chat.id,)
         )
-    await update.effective_message.reply_text(
+    # Keep the transparency notice public, but hide the admin's command and send confirmation privately.
+    try:
+        await update.effective_message.delete()
+    except Exception:
+        log.warning("Could not delete /arsivbaslat command; grant bot delete-message permission.")
+    await update.effective_message.chat.send_message(
         "BİLGİLENDİRME: Bu gruptaki mesajlar ve medya, arşivleme amacıyla bot yöneticisinin özel sohbetine aktarılır. Telefon numarası yalnızca kullanıcı kendi numarasını gönüllü paylaşırsa alınır. Arşivleme /arsivdur komutuna kadar açıktır.\n\n"
         "NOTICE: Messages and media in this group are archived to the bot admin's private chat. Phone numbers are collected only when users voluntarily share their own contact. Archiving remains active until /arsivdur is used."
     )
+    await hide_admin_command_and_notify(update, context, f"🗂 Arşiv başlatıldı.\nGrup: {chat.title or chat.id}\nGrup ID: {chat.id}")
 
 
 async def command_arsivdur(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -215,7 +235,7 @@ async def command_arsivdur(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "INSERT INTO archive_settings(chat_id, enabled) VALUES(?,0) "
             "ON CONFLICT(chat_id) DO UPDATE SET enabled=0", (chat.id,)
         )
-    await update.effective_message.reply_text("Grup arşivlemesi durduruldu.")
+    await hide_admin_command_and_notify(update, context, f"Arşiv durduruldu.\nGrup: {chat.title or chat.id}\nGrup ID: {chat.id}")
 
 
 async def command_kaydimilet(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -288,7 +308,7 @@ async def command_arsivdurum(update: Update, context: ContextTypes.DEFAULT_TYPE)
         status = ("🗂 ARŞİV DURUMU" f"\nGrup ID: {chat.id}"
                   f"\nArşiv: {'AÇIK' if enabled else 'KAPALI'}"
                   f"\nKaydedilen mesaj: {count}")
-    await update.effective_message.reply_text(status)
+    await hide_admin_command_and_notify(update, context, status)
 
 
 async def archive_group_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
